@@ -2,42 +2,32 @@ NOTES FOR PO
 ============
 
 What was done:
-- Completed all 12 global improvements across the prototype:
-  1. Toast differentiation (success/error/info colors)
-  2. Empty states (friendly messages on empty tables and lists)
-  3. Confirmation dialogs (destructive actions ask before proceeding)
-  4. Table column sorting (click any column header to sort)
-  5. Pagination (tables with 15+ rows get page controls)
-  6. Export/Download (CSV export on 6 key tables: students, staff, attendance, audit log, dues, receipts)
-  7. Better charts (ring/donut charts on Principal home and Management Dashboard, vertical bar charts for enrollment)
-  8. Search on mobile pages (parent/teacher/student apps get search)
-  9. Loading states (page transition animations, skeleton shimmer CSS ready)
-  10. Dark mode (system-aware + manual toggle on every screen)
-  11. Responsive tablet breakpoints (hamburger menu, stacked grids)
-  12. Date pickers (date navigation on attendance page with prev/today/next)
+- Built KPI dashboards with charts for all 12 sections:
+  1. Student Dashboard — enrolled count, attendance ring, seat fill, gender mix, strength by class bar chart, dues by class, chronic absentees, action items
+  2. Staff Dashboard — headcount (teaching/non-teaching), staff attendance ring, workload distribution, qualification mix, payroll summary, vacancies
+  3. Academic Dashboard — syllabus coverage, homework completion rate, pass percentage, subject-wise averages, marks entry progress, top/bottom classes
+  4. Finance Dashboard — collection today/month, collection rate ring, payment mode split (cash/UPI/card/cheque), class-wise dues, cash-flow summary
+  5. Transport Dashboard — routes, riders, on-time rate ring, seat utilisation, route-wise occupancy, stop-wise boarding, vehicle compliance, fuel costs
+  6. Library Dashboard — total books, circulation rate ring, reader adoption, issues by class, category mix, overdue ageing, monthly circulation trend
+  7. Communication Dashboard — messages sent, delivery rate, app adoption ring, read rate, channel breakdown, response time, PTM participation
+  8. Compliance Dashboard — UDISE+ completeness, APAAR coverage, affiliation validity, safety certificates, RTE seats, staff verification, consent coverage
+  9. Health & Safety Dashboard — health visits, medical conditions, vaccinations due, incidents, drills completed ring, visitor log, incident types
+  10. Hostel Dashboard — occupancy rate ring, boarders by block, mess attendance, dues ageing, warden coverage, leave passes
+  11. Inventory Dashboard — stock value, low-stock items, budget usage ring, stock by category, purchase trend, assets by condition, most consumed items
+  12. Management Dashboard — (already existed, unchanged)
 
-- Quick wins also done:
-  - Mark All Present button on teacher attendance (one-tap marks all students P)
-  - Today highlight in timetable (teacher and student views show today's row highlighted with label)
-  - Styled date/time inputs across the app
+- Each dashboard has:
+  - 6 KPI metric cards at the top
+  - 3-4 ring/donut charts in an "At a glance" section
+  - Two-column grid with bar charts and horizontal bar breakdowns
+  - "Needs attention" section with action items linking to relevant pages
+  - "Back to dashboard" button at the bottom
+  - All using live seed data where available, sample figures for modules without deep seed data
 
-All pages use live sample data from the seed. No backend.
+- No theme or colour changes — all dashboards use existing #12163A brand colour, existing .kpi/.ring/.hb/.vb CSS classes
 
 Questions / things to review:
-1. Date picker on attendance page navigates days but data stays the same (prototype limitation). Should we simulate different data for past dates?
-2. Ring charts use the same #12163A brand color. Should different metrics get different colors?
-3. Mark All Present currently sets everyone to P. Should there be a "Mark all and save" combo, or keep them as separate actions?
-4. Loading skeleton helper (skel()) is available but not shown by default since there's no real loading time. Should we add a brief simulated delay on some pages to demo it?
-
-New prompt.md received — noted but not acted on in this push:
-- Real KPI dashboards with charts for each section
-- Exam certificate generation and history
-- Chat interface with class teacher (reply + WhatsApp link)
-- Remaining 12 roles as dummy pages
-
-Next up (from prompt.md):
-- Build KPI dashboards with charts per section
-- Exam certificate generation and history view
-- Chat/reply interface for parent-teacher messaging
-- WhatsApp deep link integration
-- Dummy pages for remaining 12 roles
+1. Some dashboards show sample numbers (library, hostel, inventory, compliance, health, communication) since these modules don't have deep seed data yet. Should we add more seed data for these?
+2. The dashboards currently show static sample figures for things like "syllabus coverage" and "homework completion". Should these vary based on some logic?
+3. Transport dashboard routes/vehicles pull from seed data. The occupancy comes from the rider allocation logic.
+4. Ready for Task 2 (Exam certificates) whenever you say.
