@@ -1,0 +1,30 @@
+NOTES FOR PO
+============
+
+What was done:
+- Completed all 16 pending sub-pages across 6 existing roles
+  - Parent: Messages, Documents, Health, Profile & consent
+  - Teacher: Messages, Lesson plans, Profile
+  - Student: Library, Study material, Profile
+  - Accountant: Concessions, Expenses & Vendors, Financial Reports
+  - Principal: Escalations, Management Dashboard
+  - Transport: Transport Fees
+
+All pages use live sample data from the seed. No backend.
+
+Questions / things to review:
+1. Parent messages show chat with class teacher only. Should there be group chats or broadcast messages visible to parents too?
+2. Document request types are limited to Bonafide/TC/Fee/Character/Study Certificate. Any other certificate types needed?
+3. Management Dashboard shows enrollment, attendance, revenue, and key indicators. What other KPIs does the owner/trustee want?
+4. Escalations page has sample data (bullying, transfer request, etc.). What escalation types should be in the demo?
+5. Transport fees use distance-based slabs (0-3km, 3-6km, 6-10km, 10+km). Are these the right brackets?
+6. Student library shows a browse catalogue. Should students be able to request/reserve books from the app?
+7. Teacher lesson plans show week-by-week progress. Should there be a syllabus completion % target from admin?
+
+Known limitations:
+- Concessions, Expenses, Reports, Escalations, Management Dashboard, and Transport Fees pages use the BYSLUG container (they don't have dedicated HTML sections). Navigation between them works correctly.
+- All data is sample/seed data. Cross-role state sharing works (e.g., parent fee payment shows in accountant receipts).
+
+Next up (pending from the original plan):
+- Build remaining 12 roles (Owner/Trustee, Exam In-charge, Librarian, HR/Payroll, Inventory, Health Nurse, Hostel Warden, Counsellor, Security Guard, Group Admin, Alumni, Auditor)
+- Real KPI dashboards with charts for each section
