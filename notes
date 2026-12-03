@@ -2,29 +2,42 @@ NOTES FOR PO
 ============
 
 What was done:
-- Completed all 16 pending sub-pages across 6 existing roles
-  - Parent: Messages, Documents, Health, Profile & consent
-  - Teacher: Messages, Lesson plans, Profile
-  - Student: Library, Study material, Profile
-  - Accountant: Concessions, Expenses & Vendors, Financial Reports
-  - Principal: Escalations, Management Dashboard
-  - Transport: Transport Fees
+- Completed all 12 global improvements across the prototype:
+  1. Toast differentiation (success/error/info colors)
+  2. Empty states (friendly messages on empty tables and lists)
+  3. Confirmation dialogs (destructive actions ask before proceeding)
+  4. Table column sorting (click any column header to sort)
+  5. Pagination (tables with 15+ rows get page controls)
+  6. Export/Download (CSV export on 6 key tables: students, staff, attendance, audit log, dues, receipts)
+  7. Better charts (ring/donut charts on Principal home and Management Dashboard, vertical bar charts for enrollment)
+  8. Search on mobile pages (parent/teacher/student apps get search)
+  9. Loading states (page transition animations, skeleton shimmer CSS ready)
+  10. Dark mode (system-aware + manual toggle on every screen)
+  11. Responsive tablet breakpoints (hamburger menu, stacked grids)
+  12. Date pickers (date navigation on attendance page with prev/today/next)
+
+- Quick wins also done:
+  - Mark All Present button on teacher attendance (one-tap marks all students P)
+  - Today highlight in timetable (teacher and student views show today's row highlighted with label)
+  - Styled date/time inputs across the app
 
 All pages use live sample data from the seed. No backend.
 
 Questions / things to review:
-1. Parent messages show chat with class teacher only. Should there be group chats or broadcast messages visible to parents too?
-2. Document request types are limited to Bonafide/TC/Fee/Character/Study Certificate. Any other certificate types needed?
-3. Management Dashboard shows enrollment, attendance, revenue, and key indicators. What other KPIs does the owner/trustee want?
-4. Escalations page has sample data (bullying, transfer request, etc.). What escalation types should be in the demo?
-5. Transport fees use distance-based slabs (0-3km, 3-6km, 6-10km, 10+km). Are these the right brackets?
-6. Student library shows a browse catalogue. Should students be able to request/reserve books from the app?
-7. Teacher lesson plans show week-by-week progress. Should there be a syllabus completion % target from admin?
+1. Date picker on attendance page navigates days but data stays the same (prototype limitation). Should we simulate different data for past dates?
+2. Ring charts use the same #12163A brand color. Should different metrics get different colors?
+3. Mark All Present currently sets everyone to P. Should there be a "Mark all and save" combo, or keep them as separate actions?
+4. Loading skeleton helper (skel()) is available but not shown by default since there's no real loading time. Should we add a brief simulated delay on some pages to demo it?
 
-Known limitations:
-- Concessions, Expenses, Reports, Escalations, Management Dashboard, and Transport Fees pages use the BYSLUG container (they don't have dedicated HTML sections). Navigation between them works correctly.
-- All data is sample/seed data. Cross-role state sharing works (e.g., parent fee payment shows in accountant receipts).
-
-Next up (pending from the original plan):
-- Build remaining 12 roles (Owner/Trustee, Exam In-charge, Librarian, HR/Payroll, Inventory, Health Nurse, Hostel Warden, Counsellor, Security Guard, Group Admin, Alumni, Auditor)
+New prompt.md received — noted but not acted on in this push:
 - Real KPI dashboards with charts for each section
+- Exam certificate generation and history
+- Chat interface with class teacher (reply + WhatsApp link)
+- Remaining 12 roles as dummy pages
+
+Next up (from prompt.md):
+- Build KPI dashboards with charts per section
+- Exam certificate generation and history view
+- Chat/reply interface for parent-teacher messaging
+- WhatsApp deep link integration
+- Dummy pages for remaining 12 roles
