@@ -20,6 +20,20 @@ import { CLASS_TEACHERS, seedStaff } from '@/mocks/seed/staff';
 import { seedStudentsAndGuardians } from '@/mocks/seed/students';
 import { seedMappings, seedTimetable } from '@/mocks/seed/timetable';
 import { seedTransport, type TransportSeed } from '@/mocks/seed/transport';
+import { seedLibrary } from '@/mocks/seed/library';
+import { seedInventory } from '@/mocks/seed/inventory';
+import { seedHostel } from '@/mocks/seed/hostel';
+import { seedHealth } from '@/mocks/seed/health';
+import { seedCommunication } from '@/mocks/seed/communication';
+import { seedCompliance } from '@/mocks/seed/compliance';
+import { seedSettings } from '@/mocks/seed/settings';
+import type { LibraryState } from '@/features/library/types';
+import type { InventoryState } from '@/features/inventory/types';
+import type { HostelState } from '@/features/hostel/types';
+import type { HealthState } from '@/features/health/types';
+import type { CommunicationState } from '@/features/communication/types';
+import type { ComplianceState } from '@/features/compliance/types';
+import type { SettingsState } from '@/features/settings/types';
 import { ts } from '@/mocks/seed/context';
 
 export interface SeedData {
@@ -41,6 +55,13 @@ export interface SeedData {
   approvals: ApprovalsState;
   audit: AuditState;
   transport: TransportSeed;
+  library: LibraryState;
+  inventory: InventoryState;
+  hostel: HostelState;
+  health: HealthState;
+  communication: CommunicationState;
+  compliance: ComplianceState;
+  settings: SettingsState;
 }
 
 let cache: SeedData | null = null;
@@ -123,6 +144,13 @@ export function getSeed(): SeedData {
     approvals: { approvals: seedApprovals(students) },
     audit: { events: seedAudit() },
     transport,
+    library: seedLibrary(students, staffList),
+    inventory: seedInventory(students),
+    hostel: seedHostel(students),
+    health: seedHealth(students),
+    communication: seedCommunication(students, sections, mappings),
+    compliance: seedCompliance(),
+    settings: seedSettings(),
   };
   return cache;
 }

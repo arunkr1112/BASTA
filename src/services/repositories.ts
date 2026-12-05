@@ -10,6 +10,20 @@ import type { SchoolRepository } from '@/features/school/repository';
 import type { StaffRepository } from '@/features/staff/repository';
 import type { StudentsRepository } from '@/features/students/repository';
 import type { TransportRepository } from '@/features/transport/repository';
+import type { LibraryRepository } from '@/features/library/repository';
+import type { InventoryRepository } from '@/features/inventory/repository';
+import type { HostelRepository } from '@/features/hostel/repository';
+import { LocalLibraryRepository } from '@/services/local/local-library-repository';
+import { LocalInventoryRepository } from '@/services/local/local-inventory-repository';
+import { LocalHostelRepository } from '@/services/local/local-hostel-repository';
+import type { HealthRepository } from '@/features/health/repository';
+import type { CommunicationRepository } from '@/features/communication/repository';
+import type { ComplianceRepository } from '@/features/compliance/repository';
+import type { SettingsRepository } from '@/features/settings/repository';
+import { LocalHealthRepository } from '@/services/local/local-health-repository';
+import { LocalCommunicationRepository } from '@/services/local/local-communication-repository';
+import { LocalComplianceRepository } from '@/services/local/local-compliance-repository';
+import { LocalSettingsRepository } from '@/services/local/local-settings-repository';
 import { LocalAcademicsRepository } from '@/services/local/local-academics-repository';
 import { LocalAccessRepository } from '@/services/local/local-access-repository';
 import { LocalAdmissionsRepository } from '@/services/local/local-admissions-repository';
@@ -41,6 +55,13 @@ export interface Repositories {
   exams: ExamsRepository;
   approvals: ApprovalsRepository;
   transport: TransportRepository;
+  library: LibraryRepository;
+  inventory: InventoryRepository;
+  hostel: HostelRepository;
+  health: HealthRepository;
+  communication: CommunicationRepository;
+  compliance: ComplianceRepository;
+  settings: SettingsRepository;
 }
 
 export function createLocalRepositories(): Repositories {
@@ -57,5 +78,12 @@ export function createLocalRepositories(): Repositories {
     exams: new LocalExamsRepository(),
     approvals: new LocalApprovalsRepository(),
     transport: new LocalTransportRepository(),
+    library: new LocalLibraryRepository(),
+    inventory: new LocalInventoryRepository(),
+    hostel: new LocalHostelRepository(),
+    health: new LocalHealthRepository(),
+    communication: new LocalCommunicationRepository(),
+    compliance: new LocalComplianceRepository(),
+    settings: new LocalSettingsRepository(),
   };
 }

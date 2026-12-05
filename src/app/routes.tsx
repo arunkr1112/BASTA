@@ -1,5 +1,12 @@
 import type { RouteObject } from 'react-router';
 
+import { academicsStructureRoutes } from '@/features/academics/routes';
+import { admissionsRoutes } from '@/features/admissions/routes';
+import { approvalsRoutes } from '@/features/approvals/routes';
+import { attendanceRoutes } from '@/features/attendance/routes';
+import { dashboardRoutes } from '@/features/dashboard/routes';
+import { schoolRoutes } from '@/features/school/routes';
+import { staffRoutes } from '@/features/staff/routes';
 import { studentsRoutes } from '@/features/students/routes';
 import type { Role } from '@/types/auth';
 
@@ -12,6 +19,15 @@ export const featureRoutes: {
   desktop: RouteObject[];
   mobile: Partial<Record<Extract<Role, 'teacher' | 'parent' | 'student' | 'driver'>, RouteObject[]>>;
 } = {
-  desktop: [...studentsRoutes],
+  desktop: [
+    ...dashboardRoutes,
+    ...approvalsRoutes,
+    ...studentsRoutes,
+    ...admissionsRoutes,
+    ...attendanceRoutes,
+    ...staffRoutes,
+    ...academicsStructureRoutes,
+    ...schoolRoutes,
+  ],
   mobile: {},
 };
