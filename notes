@@ -2,32 +2,45 @@ NOTES FOR PO
 ============
 
 What was done:
-- Built KPI dashboards with charts for all 12 sections:
-  1. Student Dashboard — enrolled count, attendance ring, seat fill, gender mix, strength by class bar chart, dues by class, chronic absentees, action items
-  2. Staff Dashboard — headcount (teaching/non-teaching), staff attendance ring, workload distribution, qualification mix, payroll summary, vacancies
-  3. Academic Dashboard — syllabus coverage, homework completion rate, pass percentage, subject-wise averages, marks entry progress, top/bottom classes
-  4. Finance Dashboard — collection today/month, collection rate ring, payment mode split (cash/UPI/card/cheque), class-wise dues, cash-flow summary
-  5. Transport Dashboard — routes, riders, on-time rate ring, seat utilisation, route-wise occupancy, stop-wise boarding, vehicle compliance, fuel costs
-  6. Library Dashboard — total books, circulation rate ring, reader adoption, issues by class, category mix, overdue ageing, monthly circulation trend
-  7. Communication Dashboard — messages sent, delivery rate, app adoption ring, read rate, channel breakdown, response time, PTM participation
-  8. Compliance Dashboard — UDISE+ completeness, APAAR coverage, affiliation validity, safety certificates, RTE seats, staff verification, consent coverage
-  9. Health & Safety Dashboard — health visits, medical conditions, vaccinations due, incidents, drills completed ring, visitor log, incident types
-  10. Hostel Dashboard — occupancy rate ring, boarders by block, mess attendance, dues ageing, warden coverage, leave passes
-  11. Inventory Dashboard — stock value, low-stock items, budget usage ring, stock by category, purchase trend, assets by condition, most consumed items
-  12. Management Dashboard — (already existed, unchanged)
+1. Completed ALL 64 placeholder/dummy admin pages with real content:
+   - Students (7 pages): Results & Report Cards, Fees & Dues, Health Records, Certificates & ID Cards, Discipline & Counselling, Leave & Early Pickup, Promotions & Transfers
+   - Teachers & Staff (6 pages): Staff Attendance, Workload & Class Mapping, Substitutions, Payroll, Recruitment, Appraisal & Training
+   - Academics (4 pages): Syllabus & Lesson Plans, Homework & Assignments, Exams & Marks Entry, Online Learning
+   - Finance (6 pages): Fee Collection, Dues & Defaulters, Concessions & Scholarships, Receipts & Refunds, Expenses & Accounts, Financial Reports
+   - Transport (6 pages): Routes & Stops, Vehicles & Drivers, Student Allocation, Live Tracking, Transport Fees, Maintenance & Compliance
+   - Library (5 pages): Book Catalogue, Issue & Return, Members, Fines & Lost Books, Digital Library
+   - Inventory & Assets (5 pages): Stock & Stores, Purchase Orders & Vendors, Issues & Returns, Asset Register, Uniform & Book Shop
+   - Hostel (4 pages): Rooms & Allocation, Mess Management, Visitors & Leave Passes, Hostel Fees
+   - Health & Safety (4 pages): Health Room Visits, Visitor & Gate Management, Incidents & Safety, Emergency Contacts & Drills
+   - Parents & Communication (6 pages): Notices & Circulars, SMS/WhatsApp/Push, PTM & Events, Feedback & Surveys, Parent Requests & Complaints, Parent Accounts
+   - Compliance (4 pages): UDISE+ & APAAR, Affiliation & Licences, Safety Certificates, RTE & Government Returns
+   - Reports (7 pages): Report Center, Student Reports, Attendance Reports, Fee Reports, Exam Reports, Staff Reports, Scheduled Reports
 
-- Each dashboard has:
-  - 6 KPI metric cards at the top
-  - 3-4 ring/donut charts in an "At a glance" section
-  - Two-column grid with bar charts and horizontal bar breakdowns
-  - "Needs attention" section with action items linking to relevant pages
-  - "Back to dashboard" button at the bottom
-  - All using live seed data where available, sample figures for modules without deep seed data
+   Every page has:
+   - Header with title and description
+   - Relevant data tables with sample data from seed
+   - KPI cards where appropriate
+   - Filters and search fields
+   - Action buttons (data-toast for prototype)
+   - Status tags (Paid/Due/Todo styling)
+   - "Back to dashboard" button
 
-- No theme or colour changes — all dashboards use existing #12163A brand colour, existing .kpi/.ring/.hb/.vb CSS classes
+2. Built Roles & Permissions Management Panel:
+   - 3-tab interface: Roles & Permissions, User Assignments, Resource Scope
+   - 10 pre-defined roles: Admin, Principal, Teacher, Accountant, Front Office, Transport IC, Librarian, Parent, Student, Driver
+   - 15 resources × 4-5 actions each = 71 total permission checkpoints
+   - Permission matrix: click any permission toggle to enable/disable for a role (Admin always has full access)
+   - User Assignments tab: shows all staff with their assigned roles, permission counts, and edit buttons
+   - Resource Scope tab: shows how to limit permissions to specific classes/resources (like AWS IAM scope)
+   - Custom roles: "Add custom role" button creates a new role with no permissions
+   - Multi-role support: users can have multiple roles, effective permissions = union of all roles
+   - Interactive: role selection, permission toggling, role reset to defaults, user role editing — all working
+   - Added "Roles & Permissions" to sidebar under Settings
+
+   No theme or colour changes — all pages use existing CSS classes and #12163A brand colour.
 
 Questions / things to review:
-1. Some dashboards show sample numbers (library, hostel, inventory, compliance, health, communication) since these modules don't have deep seed data yet. Should we add more seed data for these?
-2. The dashboards currently show static sample figures for things like "syllabus coverage" and "homework completion". Should these vary based on some logic?
-3. Transport dashboard routes/vehicles pull from seed data. The occupancy comes from the rider allocation logic.
-4. Ready for Task 2 (Exam certificates) whenever you say.
+1. Some pages use sample/hardcoded data where seed data doesn't exist (hostel, library, inventory). Should we add deeper seed data for these?
+2. The RBAC permission toggle uses browser prompt() for user input (adding roles, assigning users). Should this be replaced with inline forms?
+3. Resource scope (Tab 3) is currently display-only with an example. Should we build full scope editing?
+4. All 77 pages tested and passing (1 dashboard + 11 section dashboards + 64 sub-pages + 1 RBAC page).
