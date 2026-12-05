@@ -1,5 +1,27 @@
+import type { AcademicsRepository } from '@/features/academics/repository';
 import type { AccessRepository } from '@/features/access/repository';
+import type { AdmissionsRepository } from '@/features/admissions/repository';
+import type { ApprovalsRepository } from '@/features/approvals/repository';
+import type { AttendanceRepository } from '@/features/attendance/repository';
+import type { AuditRepository } from '@/features/audit/repository';
+import type { ExamsRepository } from '@/features/exams/repository';
+import type { FeesRepository } from '@/features/fees/repository';
+import type { SchoolRepository } from '@/features/school/repository';
+import type { StaffRepository } from '@/features/staff/repository';
+import type { StudentsRepository } from '@/features/students/repository';
+import type { TransportRepository } from '@/features/transport/repository';
+import { LocalAcademicsRepository } from '@/services/local/local-academics-repository';
 import { LocalAccessRepository } from '@/services/local/local-access-repository';
+import { LocalAdmissionsRepository } from '@/services/local/local-admissions-repository';
+import { LocalApprovalsRepository } from '@/services/local/local-approvals-repository';
+import { LocalAttendanceRepository } from '@/services/local/local-attendance-repository';
+import { LocalAuditRepository } from '@/services/local/local-audit-repository';
+import { LocalExamsRepository } from '@/services/local/local-exams-repository';
+import { LocalFeesRepository } from '@/services/local/local-fees-repository';
+import { LocalSchoolRepository } from '@/services/local/local-school-repository';
+import { LocalStaffRepository } from '@/services/local/local-staff-repository';
+import { LocalStudentsRepository } from '@/services/local/local-students-repository';
+import { LocalTransportRepository } from '@/services/local/local-transport-repository';
 
 /**
  * The full set of data-access interfaces the UI depends on.
@@ -8,10 +30,32 @@ import { LocalAccessRepository } from '@/services/local/local-access-repository'
  */
 export interface Repositories {
   access: AccessRepository;
+  audit: AuditRepository;
+  school: SchoolRepository;
+  academics: AcademicsRepository;
+  staff: StaffRepository;
+  students: StudentsRepository;
+  admissions: AdmissionsRepository;
+  attendance: AttendanceRepository;
+  fees: FeesRepository;
+  exams: ExamsRepository;
+  approvals: ApprovalsRepository;
+  transport: TransportRepository;
 }
 
 export function createLocalRepositories(): Repositories {
   return {
     access: new LocalAccessRepository(),
+    audit: new LocalAuditRepository(),
+    school: new LocalSchoolRepository(),
+    academics: new LocalAcademicsRepository(),
+    staff: new LocalStaffRepository(),
+    students: new LocalStudentsRepository(),
+    admissions: new LocalAdmissionsRepository(),
+    attendance: new LocalAttendanceRepository(),
+    fees: new LocalFeesRepository(),
+    exams: new LocalExamsRepository(),
+    approvals: new LocalApprovalsRepository(),
+    transport: new LocalTransportRepository(),
   };
 }

@@ -2,8 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
 
+import { clearAllStores } from '@/services/storage/registry';
+
 beforeEach(() => {
   window.localStorage.clear();
+  clearAllStores();
 });
 
 afterEach(() => {

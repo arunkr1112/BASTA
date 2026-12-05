@@ -1,6 +1,6 @@
 import type { ZodType } from 'zod';
 
-import { registerStoreKey } from '@/services/storage/registry';
+import { registerResetHandler, registerStoreKey } from '@/services/storage/registry';
 
 export interface LocalStore<T> {
   /** Fully-qualified storage key including version, e.g. vidyalaya.students.v1 */
@@ -39,6 +39,9 @@ export function createLocalStore<T>({
   registerStoreKey(key);
 
   let cache: T | undefined;
+  registerResetHandler(() => {
+    cache = undefined;
+  });
 
   const persist = (data: T) => {
     cache = data;
