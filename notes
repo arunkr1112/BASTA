@@ -1,46 +1,61 @@
 NOTES FOR PO
 ============
 
-What was done:
-1. Completed ALL 64 placeholder/dummy admin pages with real content:
-   - Students (7 pages): Results & Report Cards, Fees & Dues, Health Records, Certificates & ID Cards, Discipline & Counselling, Leave & Early Pickup, Promotions & Transfers
-   - Teachers & Staff (6 pages): Staff Attendance, Workload & Class Mapping, Substitutions, Payroll, Recruitment, Appraisal & Training
-   - Academics (4 pages): Syllabus & Lesson Plans, Homework & Assignments, Exams & Marks Entry, Online Learning
-   - Finance (6 pages): Fee Collection, Dues & Defaulters, Concessions & Scholarships, Receipts & Refunds, Expenses & Accounts, Financial Reports
-   - Transport (6 pages): Routes & Stops, Vehicles & Drivers, Student Allocation, Live Tracking, Transport Fees, Maintenance & Compliance
-   - Library (5 pages): Book Catalogue, Issue & Return, Members, Fines & Lost Books, Digital Library
-   - Inventory & Assets (5 pages): Stock & Stores, Purchase Orders & Vendors, Issues & Returns, Asset Register, Uniform & Book Shop
-   - Hostel (4 pages): Rooms & Allocation, Mess Management, Visitors & Leave Passes, Hostel Fees
-   - Health & Safety (4 pages): Health Room Visits, Visitor & Gate Management, Incidents & Safety, Emergency Contacts & Drills
-   - Parents & Communication (6 pages): Notices & Circulars, SMS/WhatsApp/Push, PTM & Events, Feedback & Surveys, Parent Requests & Complaints, Parent Accounts
-   - Compliance (4 pages): UDISE+ & APAAR, Affiliation & Licences, Safety Certificates, RTE & Government Returns
-   - Reports (7 pages): Report Center, Student Reports, Attendance Reports, Fee Reports, Exam Reports, Staff Reports, Scheduled Reports
+Done: the full React + TypeScript rebuild of the Vidyalaya prototype (per prompt.md) is
+implemented, type-checks, lints and builds clean, and is pushed to main.
 
-   Every page has:
-   - Header with title and description
-   - Relevant data tables with sample data from seed
-   - KPI cards where appropriate
-   - Filters and search fields
-   - Action buttons (data-toast for prototype)
-   - Status tags (Paid/Due/Todo styling)
-   - "Back to dashboard" button
+HOW TO RUN
+----------
+  npm install
+  npm run dev        # http://localhost:5173
+Open /login and pick any of the 10 personas (no password — it's a demo role switcher).
+"Reset demo data" is in the top-right user menu (desktop) and the More tab (mobile apps).
 
-2. Built Roles & Permissions Management Panel:
-   - 3-tab interface: Roles & Permissions, User Assignments, Resource Scope
-   - 10 pre-defined roles: Admin, Principal, Teacher, Accountant, Front Office, Transport IC, Librarian, Parent, Student, Driver
-   - 15 resources × 4-5 actions each = 71 total permission checkpoints
-   - Permission matrix: click any permission toggle to enable/disable for a role (Admin always has full access)
-   - User Assignments tab: shows all staff with their assigned roles, permission counts, and edit buttons
-   - Resource Scope tab: shows how to limit permissions to specific classes/resources (like AWS IAM scope)
-   - Custom roles: "Add custom role" button creates a new role with no permissions
-   - Multi-role support: users can have multiple roles, effective permissions = union of all roles
-   - Interactive: role selection, permission toggling, role reset to defaults, user role editing — all working
-   - Added "Roles & Permissions" to sidebar under Settings
+A project-level .npmrc points npm at the public registry (the machine's default registry was an
+unreachable corporate Artifactory). Remove it if you use a private registry.
 
-   No theme or colour changes — all pages use existing CSS classes and #12163A brand colour.
+WHAT'S BUILT
+------------
+Architecture: feature-based, React 19, TS strict, Vite, React Router, Tailwind 4, shadcn/ui-style
+primitives on Radix, TanStack Query + Table, Zustand, React Hook Form + Zod, Recharts, date-fns.
+All data goes through repository interfaces with localStorage implementations (versioned, Zod-
+validated, seeded). Swapping to the Spring Boot REST backend = replace the repository
+implementations; pages and hooks don't change. See docs/architecture.md and docs/conventions.md.
 
-Questions / things to review:
-1. Some pages use sample/hardcoded data where seed data doesn't exist (hostel, library, inventory). Should we add deeper seed data for these?
-2. The RBAC permission toggle uses browser prompt() for user input (adding roles, assigning users). Should this be replaced with inline forms?
-3. Resource scope (Tab 3) is currently display-only with an example. Should we build full scope editing?
-4. All 77 pages tested and passing (1 dashboard + 11 section dashboards + 64 sub-pages + 1 RBAC page).
+Desktop modules (role-filtered sidebar): Dashboard, Approvals, Students (directory/detail/
+admit/edit), Admissions pipeline, Attendance (mark/overview/absentees/rules), Staff & HR
+(directory/detail/attendance/substitutions/workload/payroll/recruitment/appraisal), Academics
+(classes-sections-subjects-mapping, timetable, calendar, syllabus, homework, online, dashboard),
+Exams & Marks (schedule, marks entry, results, printable report cards), Finance (collection, dues,
+receipts, concessions, structure, expenses + day-end, reports, dashboard), Transport (routes/stops
+with schematic map, vehicles, allocation, live tracking, fees, compliance), Library (catalogue,
+circulation, members, fines, digital), Inventory & Assets (stock, purchase orders, issues, assets,
+shop), Hostel (rooms, mess, passes, fees), Communication (notices, messaging, PTM, surveys,
+complaints, parent accounts, dashboard), Compliance data layer + stats, Reports (management
+dashboard, report center with CSV, scheduled), and Settings (school config + go-live, Users &
+Access, Roles & Permissions, integrations, data import, audit logs, backup & privacy, billing,
+year rollover, support).
+
+Mobile apps (phone-style, bottom tabs): Teacher, Student, Parent (per-child), Driver.
+
+Roles & Permissions: AWS-IAM-style but simple — 10 pre-defined roles with editable
+resource x action matrices, custom roles, multi-role assignment per person, and class-scoped
+rules. Admin always keeps full access.
+
+Everything reads/writes real seeded data (168 students, 26 staff, fee ledger, marks, 3 bus routes,
+library, hostel, etc.) with working CRUD, search/sort/filter, validation and toasts.
+
+SIMULATED (clearly labelled with a "Demo mode" notice, as the brief required): SMS/WhatsApp,
+payment gateway, GPS tracking, biometrics, file upload/import, Tally export, backups. No real
+external calls.
+
+NOTES / THINGS TO REVIEW
+------------------------
+1. Tests: a few repository unit tests exist, but per your message I didn't build out full coverage.
+   Vitest + Playwright are configured if you want to add more later.
+2. The production bundle warns about chunk size (>500 kB). It still builds fine; route-level code
+   splitting is already in place, but the vendor chunk is large. Easy follow-up if needed.
+3. basta.html (the old prototype) is kept in the repo for reference only; it's excluded from the
+   build and lint.
+4. Compliance has a full data layer and dashboard stats but its dedicated pages (UDISE/affiliation/
+   safety/RTE) still fall back to the generic placeholder — flag if you want those fleshed out next.

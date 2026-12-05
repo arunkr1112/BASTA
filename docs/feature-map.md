@@ -26,15 +26,27 @@ Implementation conventions for modules: [`docs/conventions.md`](./conventions.md
 
 | Area            | Page                          | Route                         | Role access (default)                 | Status |
 | --------------- | ----------------------------- | ----------------------------- | ------------------------------------- | ------ |
-| Overview        | Dashboard                     | `/dashboard`                  | desktop roles                         | ⏳     |
-| Overview        | Approvals                     | `/approvals`                  | admin, principal (+view others)       | ⏳     |
+| Overview        | Dashboard                     | `/dashboard`                  | desktop roles                         | ✅     |
+| Overview        | Approvals                     | `/approvals`                  | admin, principal (+view others)       | ✅     |
 | Students        | Directory, detail, create/edit| `/students`, `/students/:id`  | students:view / create / edit         | ✅     |
-| Students        | Admissions pipeline           | `/admissions`                 | admissions:*                          | ⏳     |
-| Students        | Attendance                    | `/attendance`                 | attendance:*                          | ⏳     |
-| Students        | Results, fees, health, docs…  | `/students/*`                 | per resource                          | ⏳     |
-| Staff           | Directory, detail             | `/staff`, `/staff/:id`        | staff:*                               | ⏳     |
-| Staff           | Substitutions, payroll…       | `/staff/*`                    | staff:*                               | ⏳     |
-| Academics       | Structure, timetable, calendar| `/academics/*`                | academics:*                           | ⏳     |
+| Students        | Admissions pipeline           | `/admissions`                 | admissions:*                          | ✅     |
+| Students        | Attendance (overview, mark, absentees, rules) | `/attendance/*` | attendance:*                    | ✅     |
+| Students        | Results, fees, health, docs…  | `/students/:id` tabs          | per resource                          | ✅     |
+| Staff           | Directory, detail, form       | `/staff`, `/staff/:id`        | staff:*                               | ✅     |
+| Staff           | Attendance, substitutions, workload, payroll, recruitment, appraisal | `/staff/*` | staff:* | ✅   |
+| Academics       | Structure (classes, sections, subjects, mapping) | `/academics/structure` | academics:*     | ✅     |
+| Academics       | Timetable, calendar, syllabus, homework, online, dashboard | `/academics/*` | academics:*   | ✅     |
+| Exams           | Exams, schedule, marks entry, results, report cards | `/exams`, `/students/results` | exams:*     | ✅     |
+| Finance         | Collection, dues, receipts, concessions, structure, expenses, reports, dashboard | `/finance/*` | fees:* | ✅ |
+| Transport       | Routes, vehicles, allocation, tracking, fees, compliance | `/transport/*` | transport:*      | ✅     |
+| Library         | Catalogue, circulation, members, fines, digital | `/library/*` | library:*               | ✅     |
+| Inventory       | Stock, purchase, issues, assets, shop | `/inventory/*`        | inventory:*                           | ✅     |
+| Hostel          | Rooms, mess, passes, fees     | `/hostel/*`                   | hostel:*                              | ✅     |
+| Communication   | Notices, messages, PTM, surveys, complaints, parents, dashboard | `/communication/*` | communication:* | ✅ |
+| Reports         | Management dashboard, report center, scheduled | `/reports/*` | reports:*                     | ✅     |
+| Settings        | School config, users, roles, integrations, import, audit, privacy, billing, rollover, support | `/settings/*` | settings:*, audit:* | ✅ |
+| Mobile          | Teacher / Student / Parent / Driver apps | `/teacher|student|parent|driver/*` | per role        | ✅     |
+| Compliance      | Dashboard stats + data layer (dedicated pages pending) | `/compliance/*`  | compliance:*             | 🔨     |
 | Academics       | Exams & marks                 | `/exams`                      | exams:*                               | ⏳     |
 | Finance         | Collection, dues, receipts…   | `/finance/*`                  | fees:*                                | ⏳     |
 | Transport       | Routes, vehicles, allocation… | `/transport/*`                | transport:*                           | ⏳     |
