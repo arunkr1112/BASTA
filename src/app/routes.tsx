@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router';
 
 import { academicsStructureRoutes } from '@/features/academics/routes';
+import { academicsContentRoutes } from '@/features/academics/routes-content';
 import { accessRoutes } from '@/features/access/routes';
 import { admissionsRoutes } from '@/features/admissions/routes';
 import { feesRoutes } from '@/features/fees/routes';
@@ -12,6 +13,7 @@ import { schoolRoutes } from '@/features/school/routes';
 import { settingsAdminRoutes } from '@/features/settings/routes';
 import { staffRoutes } from '@/features/staff/routes';
 import { studentsRoutes } from '@/features/students/routes';
+import { transportRoutes } from '@/features/transport/routes';
 import type { Role } from '@/types/auth';
 
 /**
@@ -31,11 +33,13 @@ export const featureRoutes: {
     ...attendanceRoutes,
     ...staffRoutes,
     ...academicsStructureRoutes,
+    ...academicsContentRoutes,
     ...schoolRoutes,
     ...feesRoutes,
     ...accessRoutes,
     ...libraryRoutes,
     ...settingsAdminRoutes,
+    ...transportRoutes,
   ],
   mobile: {},
 };
