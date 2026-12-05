@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { BLOOD_GROUPS, CATEGORIES } from '@/features/students/types';
+import { BLOOD_GROUPS, CATEGORIES, DOCUMENT_TYPES } from '@/features/students/types';
 
 export const guardianFormSchema = z.object({
   id: z.string().optional(),
@@ -63,3 +63,78 @@ export const splitList = (s: string) =>
     .split(',')
     .map((x) => x.trim())
     .filter(Boolean);
+
+// ---- Documents --------------------------------------------------------
+
+export const documentRequestFormSchema = z.object({
+  studentId: z.string().min(1, 'Select a student'),
+  type: z.enum(DOCUMENT_TYPES),
+});
+export type DocumentRequestFormValues = z.infer<typeof documentRequestFormSchema>;
+
+export const emptyDocumentRequestForm: DocumentRequestFormValues = {
+  studentId: '',
+  type: 'Bonafide certificate',
+};
+
+// ---- Discipline --------------------------------------------------------
+
+export const DISCIPLINE_TYPES = ['Warning', 'Counselling', 'Suspension', 'Award', 'Parent meeting'] as const;
+export const DISCIPLINE_STATUSES = ['Open', 'In progress', 'Resolved', 'Noted'] as const;
+
+export const disciplineFormSchema = z.object({
+  studentId: z.string().min(1, 'Select a student'),
+  date: z.string().min(1, 'Date is required'),
+  type: z.enum(DISCIPLINE_TYPES),
+  description: z.string().min(3, 'Describe what happened'),
+  action: z.string().min(2, 'Note the action taken'),
+  status: z.enum(DISCIPLINE_STATUSES),
+  followUpOn: z.string().optional(),
+});
+export type DisciplineFormValues = z.infer<typeof disciplineFormSchema>;
+
+export const emptyDisciplineForm = (today: string): DisciplineFormValues => ({
+  studentId: '',
+  date: today,
+  type: 'Warning',
+  description: '',
+  action: '',
+  status: 'Open',
+  followUpOn: '',
+});
+
+// ---- Early pass ----------------------------------------------------------
+
+export const PASS_RELATIONS = ['Father', 'Mother', 'Guardian', 'Driver', 'Other'] as const;
+
+export const earlyPassFormSchema = z.object({
+  studentId: z.string().min(1, 'Select a student'),
+  date: z.string().min(1, 'Date is required'),
+  time: z.string().min(1, 'Time is required'),
+  pickedBy: z.string().min(2, "Enter who is picking up the student"),
+  relation: z.string().min(1, 'Select a relation'),
+  reason: z.string().min(3, 'Give a reason for the early pickup'),
+});
+export type EarlyPassFormValues = z.infer<typeof earlyPassFormSchema>;
+
+export const emptyEarlyPassForm = (today: string): EarlyPassFormValues => ({
+  studentId: '',
+  date: today,
+  time: '13:00',
+  pickedBy: '',
+  relation: 'Father',
+  reason: '',
+});
+
+// ---- Change section --------------------------------------------------------
+
+export const changeSectionFormSchema = z.object({
+  studentId: z.string().min(1, 'Select a student'),
+  sectionId: z.string().min(1, 'Select a section'),
+});
+export type ChangeSectionFormValues = z.infer<typeof changeSectionFormSchema>;
+
+export const emptyChangeSectionForm: ChangeSectionFormValues = {
+  studentId: '',
+  sectionId: '',
+};
