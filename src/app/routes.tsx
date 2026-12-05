@@ -1,7 +1,9 @@
 import type { RouteObject } from 'react-router';
 
 import { academicsStructureRoutes } from '@/features/academics/routes';
+import { accessRoutes } from '@/features/access/routes';
 import { admissionsRoutes } from '@/features/admissions/routes';
+import { feesRoutes } from '@/features/fees/routes';
 import { approvalsRoutes } from '@/features/approvals/routes';
 import { attendanceRoutes } from '@/features/attendance/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
@@ -28,6 +30,8 @@ export const featureRoutes: {
     ...staffRoutes,
     ...academicsStructureRoutes,
     ...schoolRoutes,
+    ...feesRoutes,
+    ...accessRoutes,
   ],
   mobile: {},
 };

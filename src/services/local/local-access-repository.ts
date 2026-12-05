@@ -140,6 +140,28 @@ export class LocalAccessRepository implements AccessRepository {
     return result;
   }
 
+  async createUser(input: { userName: string; designation?: string; department?: string; roleIds: string[] }) {
+    if (!input.roleIds.length) throw new ConflictError('Assign at least one role');
+    const state = accessStore.read();
+    if (state.assignments.some((a) => a.userName.toLowerCase() === input.userName.toLowerCase())) {
+      throw new ConflictError(`A user named "${input.userName}" already exists`);
+    }
+    const id = newId('usr');
+    const assignment: RoleAssignment = stamp({ userId: id, userName: input.userName, designation: input.designation, department: input.department, roleIds: input.roleIds }, `asg_${id}`);
+    accessStore.write({ ...state, assignments: [...state.assignments, assignment] });
+    return assignment;
+  }
+
+  async removeUser(userId: string) {
+    const state = accessStore.read();
+    const a = state.assignments.find((x) => x.userId === userId);
+    if (!a) throw new NotFoundError('User', userId);
+    if (a.roleIds.includes('admin') && state.assignments.filter((x) => x.roleIds.includes('admin')).length === 1) {
+      throw new ConflictError('Cannot remove the only admin user');
+    }
+    accessStore.write({ ...state, assignments: state.assignments.filter((x) => x.userId !== userId) });
+  }
+
   async listScopeRules() {
     return accessStore.read().scopes;
   }

@@ -18,6 +18,9 @@ export interface AccessRepository {
 
   listAssignments(): Promise<RoleAssignment[]>;
   setAssignment(userId: string, roleIds: string[]): Promise<RoleAssignment>;
+  /** Adds a new login user (demo: no password, no invite email) with the given roles. */
+  createUser(input: { userName: string; designation?: string; department?: string; roleIds: string[] }): Promise<RoleAssignment>;
+  removeUser(userId: string): Promise<void>;
 
   listScopeRules(): Promise<ScopeRule[]>;
   addScopeRule(rule: Omit<ScopeRule, 'id' | 'createdAt' | 'updatedAt'>): Promise<ScopeRule>;

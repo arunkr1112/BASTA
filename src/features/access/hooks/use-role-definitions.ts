@@ -70,6 +70,24 @@ export function useAccessMutations() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const createUser = useMutation({
+    mutationFn: (input: { userName: string; designation?: string; department?: string; roleIds: string[] }) => repo.createUser(input),
+    onSuccess: (a) => {
+      invalidate();
+      toast.success(`${a.userName} added`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const removeUser = useMutation({
+    mutationFn: (userId: string) => repo.removeUser(userId),
+    onSuccess: () => {
+      invalidate();
+      toast.success('User removed');
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const addScope = useMutation({
     mutationFn: (rule: Omit<ScopeRule, 'id' | 'createdAt' | 'updatedAt'>) => repo.addScopeRule(rule),
     onSuccess: () => {
@@ -88,5 +106,5 @@ export function useAccessMutations() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  return { updateRole, createRole, deleteRole, resetRole, setAssignment, addScope, removeScope };
+  return { updateRole, createRole, deleteRole, resetRole, setAssignment, createUser, removeUser, addScope, removeScope };
 }
