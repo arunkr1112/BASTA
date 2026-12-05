@@ -19,6 +19,10 @@ import { settingsAdminRoutes } from '@/features/settings/routes';
 import { staffRoutes } from '@/features/staff/routes';
 import { studentsRoutes } from '@/features/students/routes';
 import { transportRoutes } from '@/features/transport/routes';
+import { teacherRoutes } from '@/features/mobile/teacher/routes';
+import { parentRoutes } from '@/features/mobile/parent/routes';
+import { studentRoutes } from '@/features/mobile/student/routes';
+import { driverRoutes } from '@/features/mobile/driver/routes';
 import type { Role } from '@/types/auth';
 
 /**
@@ -51,5 +55,10 @@ export const featureRoutes: {
     ...inventoryRoutes,
     ...hostelRoutes,
   ],
-  mobile: {},
+  mobile: {
+    teacher: teacherRoutes,
+    parent: parentRoutes,
+    student: studentRoutes,
+    driver: driverRoutes,
+  },
 };
