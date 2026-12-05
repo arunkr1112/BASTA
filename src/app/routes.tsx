@@ -9,6 +9,7 @@ import { hostelRoutes } from '@/features/hostel/routes';
 import { approvalsRoutes } from '@/features/approvals/routes';
 import { attendanceRoutes } from '@/features/attendance/routes';
 import { communicationRoutes } from '@/features/communication/routes';
+import { complianceRoutes } from '@/features/compliance/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
 import { examsRoutes } from '@/features/exams/routes';
 import { inventoryRoutes } from '@/features/inventory/routes';
@@ -54,6 +55,7 @@ export const featureRoutes: {
     ...reportsRoutes,
     ...inventoryRoutes,
     ...hostelRoutes,
+    ...complianceRoutes,
   ],
   mobile: {
     teacher: teacherRoutes,
