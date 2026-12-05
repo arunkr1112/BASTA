@@ -10,12 +10,25 @@ validated with Zod on read. Every entity has `id`, `createdAt`, `updatedAt` (ISO
 | `vidyalaya.session.v1`    | demo session (who is signed in, active role)      |
 | `vidyalaya.ui.v1`         | sidebar/theme preferences                         |
 | `vidyalaya.access.v1`     | role definitions, user→roles assignments, scopes  |
+| `vidyalaya.school.v1`     | school profile, terms, branches, setup checklist  |
+| `vidyalaya.academics.v1`  | classes, sections, subjects, mappings, houses, rooms, periods |
+| `vidyalaya.timetable.v1`  | timetable slots (section × day × period)          |
+| `vidyalaya.calendar.v1`   | holidays, vacations, exams, PTMs, events          |
+| `vidyalaya.homework.v1`   | homework with per-student submissions             |
+| `vidyalaya.syllabus.v1`   | chapters and coverage per class × subject         |
+| `vidyalaya.lesson-plans.v1`, `online-classes.v1`, `study-materials.v1` | academic content |
+| `vidyalaya.staff.v1`      | staff, attendance, leaves, substitutions, payroll, vacancies, applicants, appraisals |
+| `vidyalaya.students.v1`   | students, guardians, documents, discipline, leaves, early passes |
+| `vidyalaya.admissions.v1` | enquiries with stage history, seat matrix         |
+| `vidyalaya.attendance.v1` | student attendance records + rules                |
+| `vidyalaya.fees.v1`       | heads, structure, concessions, ledger, receipts, expenses, day closes |
+| `vidyalaya.exams.v1`      | exams, schedule, grade bands, marks, re-evaluations |
+| `vidyalaya.approvals.v1`  | approval inbox                                     |
+| `vidyalaya.audit.v1`      | audit events                                       |
+| `vidyalaya.transport.v1`  | routes, stops, vehicles, allocations, trips, incidents, checks |
 
-Phase 2 adds: `school`, `academics` (classes, sections, subjects, mappings), `calendar`, `staff`,
-`students`, `parents`, `admissions`, `attendance`, `fees` (heads, structure, ledger, receipts,
-concessions), `exams` (exams, grades, marks), `timetable`, `homework`, `transport` (routes, stops,
-vehicles, allocations, trips, incidents), `library` (books, members, loans), `inventory`,
-`hostel`, `health`, `communication`, `compliance`, `approvals`, `audit`, `settings`.
+Later phases add `library`, `inventory`, `hostel`, `health`, `communication`, `compliance`,
+`settings`. Total seeded size is ~2.8 MB, comfortably under the 5 MB localStorage quota.
 
 ## Entities and relationships (target)
 

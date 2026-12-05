@@ -1,5 +1,6 @@
 import type { RouteObject } from 'react-router';
 
+import { studentsRoutes } from '@/features/students/routes';
 import type { Role } from '@/types/auth';
 
 /**
@@ -11,6 +12,6 @@ export const featureRoutes: {
   desktop: RouteObject[];
   mobile: Partial<Record<Extract<Role, 'teacher' | 'parent' | 'student' | 'driver'>, RouteObject[]>>;
 } = {
-  desktop: [],
+  desktop: [...studentsRoutes],
   mobile: {},
 };

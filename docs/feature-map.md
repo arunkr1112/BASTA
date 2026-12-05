@@ -12,9 +12,15 @@ roles, 51 views). Status legend: ✅ done · 🔨 in progress · ⏳ planned (pl
 - Demo login / persona switcher, multi-role switching
 - Roles & Permissions data model (repository, defaults, scope rules)
 
-## Data & demo infrastructure (Phase 2) ⏳
+## Data & demo infrastructure (Phase 2) ✅
 
-Domain models, repositories, seed data for all core entities.
+Zod domain models, repository interfaces and localStorage implementations for school, academics,
+staff, students/guardians, admissions, attendance, fees, exams, approvals, audit and transport.
+Deterministic cross-referenced seed (168 students, 26 staff, 21 sections, timetable, ledger,
+marks, routes). TanStack Query hooks per feature, actor-aware audit logging, reset demo data,
+30 unit tests.
+
+Implementation conventions for modules: [`docs/conventions.md`](./conventions.md).
 
 ## Modules
 
@@ -22,7 +28,7 @@ Domain models, repositories, seed data for all core entities.
 | --------------- | ----------------------------- | ----------------------------- | ------------------------------------- | ------ |
 | Overview        | Dashboard                     | `/dashboard`                  | desktop roles                         | ⏳     |
 | Overview        | Approvals                     | `/approvals`                  | admin, principal (+view others)       | ⏳     |
-| Students        | Directory, detail, create     | `/students`, `/students/:id`  | students:view / create / edit         | ⏳     |
+| Students        | Directory, detail, create/edit| `/students`, `/students/:id`  | students:view / create / edit         | ✅     |
 | Students        | Admissions pipeline           | `/admissions`                 | admissions:*                          | ⏳     |
 | Students        | Attendance                    | `/attendance`                 | attendance:*                          | ⏳     |
 | Students        | Results, fees, health, docs…  | `/students/*`                 | per resource                          | ⏳     |
