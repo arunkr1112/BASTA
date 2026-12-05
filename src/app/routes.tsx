@@ -7,7 +7,9 @@ import { feesRoutes } from '@/features/fees/routes';
 import { approvalsRoutes } from '@/features/approvals/routes';
 import { attendanceRoutes } from '@/features/attendance/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
+import { libraryRoutes } from '@/features/library/routes';
 import { schoolRoutes } from '@/features/school/routes';
+import { settingsAdminRoutes } from '@/features/settings/routes';
 import { staffRoutes } from '@/features/staff/routes';
 import { studentsRoutes } from '@/features/students/routes';
 import type { Role } from '@/types/auth';
@@ -32,6 +34,8 @@ export const featureRoutes: {
     ...schoolRoutes,
     ...feesRoutes,
     ...accessRoutes,
+    ...libraryRoutes,
+    ...settingsAdminRoutes,
   ],
   mobile: {},
 };
