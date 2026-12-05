@@ -5,6 +5,7 @@ import { academicsContentRoutes } from '@/features/academics/routes-content';
 import { accessRoutes } from '@/features/access/routes';
 import { admissionsRoutes } from '@/features/admissions/routes';
 import { feesRoutes } from '@/features/fees/routes';
+import { hostelRoutes } from '@/features/hostel/routes';
 import { approvalsRoutes } from '@/features/approvals/routes';
 import { attendanceRoutes } from '@/features/attendance/routes';
 import { communicationRoutes } from '@/features/communication/routes';
@@ -48,6 +49,7 @@ export const featureRoutes: {
     ...examsRoutes,
     ...reportsRoutes,
     ...inventoryRoutes,
+    ...hostelRoutes,
   ],
   mobile: {},
 };
