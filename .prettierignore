@@ -1,0 +1,7 @@
+dist
+node_modules
+basta.html
+playwright-report
+test-results
+coverage
+package-lock.json
