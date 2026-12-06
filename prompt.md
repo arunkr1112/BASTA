@@ -27,6 +27,9 @@ Attendance:
 2. yha pe jo section wise breakdown h wha pe Card view and list view dono ka option hona chahiye. and class/section search ka bhi and short by present, absent late percentage ka bhi opiton ho and jo trend graph h wo 
 3. Mark attendance page pe mark all presetn ka option h but mark all absent ya mark all leave ka option nhi h. and aisa bhi ho sakta h ki us din class cancel ho jaye to class cancelled mark karne ka bhi option hona chahiye and students ya teacher ke calander blocker me wo wala blocker cancelled show hone lagna chahiye in case class cancel hota h to and cancellation reason bhi dikhna chahiye.
 
+Login/Logout:
+profile pe click karne pe logout ka opiton nhi aa rha h ya aur bhi kahi logout ka feature nhi dikh rha h jisase user logout kare
+
 
 sab kaam karne ke baad last me validation steps run karo jisase ye clear rahe ki tum sabhi requirements bna chuke h as it was expected to made.
  
