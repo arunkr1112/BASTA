@@ -29,5 +29,7 @@ Attendance:
 
 
 sab kaam karne ke baad last me validation steps run karo jisase ye clear rahe ki tum sabhi requirements bna chuke h as it was expected to made.
- 
+
+
+ last me ek context.md file create kar dena jisase kisi new AI agent ya new session me work karna ho to use pura context and rules pta ho and wo easily next time se work pick kar le.
 
