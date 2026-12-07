@@ -1,4 +1,4 @@
-import { CalendarCheck, Coins, FileText, HeartPulse, Pencil, ShieldAlert, UserRound, Users } from 'lucide-react';
+import { CalendarCheck, CalendarDays, Coins, FileText, HeartPulse, Pencil, ShieldAlert, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 
@@ -17,8 +17,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAcademicsLookup } from '@/features/academics/hooks';
+import { StudentCalendar } from '@/features/calendar/components/student-calendar';
 import { usePermissions } from '@/features/access/hooks/use-permissions';
-import { useStudentAttendance, useStudentAttendanceSummary } from '@/features/attendance/hooks';
+import { useStudentAttendanceSummary } from '@/features/attendance/hooks';
 import { useExams, useStudentResults } from '@/features/exams/hooks';
 import { useLedger, useReceipts } from '@/features/fees/hooks';
 import { useDiscipline, useGuardians, useStudent, useStudentDocuments, useStudentLeaves, useStudentMutations } from '@/features/students/hooks';
@@ -37,7 +38,6 @@ export function StudentDetailPage() {
   const student = useStudent(id);
   const guardians = useGuardians({ studentId: id });
   const attendance = useStudentAttendanceSummary(id);
-  const attendanceRecords = useStudentAttendance(id);
   const results = useStudentResults(id);
   const exams = useExams();
   const ledger = useLedger(id);
@@ -118,7 +118,7 @@ export function StudentDetailPage() {
         <TabsList className="flex-wrap">
           <TabsTrigger value="profile"><UserRound /> Profile</TabsTrigger>
           <TabsTrigger value="guardians"><Users /> Guardians</TabsTrigger>
-          <TabsTrigger value="attendance"><CalendarCheck /> Attendance</TabsTrigger>
+          <TabsTrigger value="calendar"><CalendarDays /> Calendar</TabsTrigger>
           <TabsTrigger value="results"><FileText /> Results</TabsTrigger>
           <TabsTrigger value="fees"><Coins /> Fees</TabsTrigger>
           <TabsTrigger value="health"><HeartPulse /> Health</TabsTrigger>
@@ -174,21 +174,8 @@ export function StudentDetailPage() {
           </Section>
         </TabsContent>
 
-        <TabsContent value="attendance">
-          <Section title="Recent attendance" description={attendance.data ? `${attendance.data.percent}% over ${attendance.data.workingDays} working days · ${attendance.data.absent} absent · ${attendance.data.late} late` : undefined}>
-            {attendanceRecords.data?.length ? (
-              <div className="flex flex-wrap gap-1.5">
-                {attendanceRecords.data.slice(0, 30).map((r) => (
-                  <div key={r.id} title={`${formatDate(r.date)} · ${r.status}`} className="flex w-12 flex-col items-center rounded-md border border-line py-1 text-[10px]">
-                    <span className="text-muted-foreground">{r.date.slice(8)}/{r.date.slice(5, 7)}</span>
-                    <StatusBadge status={r.status} className="mt-0.5 px-1 py-0 text-[10px]" />
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <EmptyState compact title="No attendance recorded yet" />
-            )}
-          </Section>
+        <TabsContent value="calendar">
+          <StudentCalendar studentId={id} />
         </TabsContent>
 
         <TabsContent value="results">

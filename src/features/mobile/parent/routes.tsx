@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 
+import { CalendarPage } from '@/features/calendar/pages/calendar-page';
+
 import { ParentAttendancePage } from './pages/parent-attendance-page';
 import { ParentFeesPage } from './pages/parent-fees-page';
 import { ParentHealthPage } from './pages/parent-health-page';
@@ -20,6 +22,7 @@ import { ParentTransportPage } from './pages/parent-transport-page';
  */
 export const parentRoutes: RouteObject[] = [
   { index: true, element: <ParentHomePage /> },
+  { path: 'calendar', element: <CalendarPage /> },
   { path: 'attendance', element: <ParentAttendancePage /> },
   { path: 'results', element: <ParentResultsPage /> },
   { path: 'fees', element: <ParentFeesPage /> },

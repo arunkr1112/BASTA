@@ -1,4 +1,4 @@
-import { Bus, HeartPulse, LogOut, Megaphone, MessageSquarePlus, Repeat, RotateCcw, UserRound, Users } from 'lucide-react';
+import { Bus, CalendarDays, HeartPulse, LogOut, Megaphone, MessageSquarePlus, Repeat, RotateCcw, UserRound, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -46,6 +46,7 @@ export function ParentMorePage() {
 
       <MenuGroup title="For your ward">
         <MenuRow icon={UserRound} label="Profile" hint="Guardian and ward details" to="/parent/more/profile" />
+        <MenuRow icon={CalendarDays} label="Calendar" hint="Ward's classes, attendance & events" to="/parent/calendar" />
         <MenuRow icon={Bus} label="Transport" hint="Route, stop and live bus" to={`/parent/more/transport${child ? `?child=${child.id}` : ''}`} />
         <MenuRow icon={HeartPulse} label="Health" hint="Medical information" to={`/parent/more/health${child ? `?child=${child.id}` : ''}`} />
       </MenuGroup>

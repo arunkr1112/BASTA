@@ -72,7 +72,18 @@ export class LocalStudentsRepository implements StudentsRepository {
     const studentId = newId('stu');
     const guardians: Guardian[] = input.guardians.map((g) => stamp({ ...g, studentIds: [studentId] }, newId('par')) as Guardian);
     const { guardians: _g, ...rest } = input;
-    const student = stamp({ ...rest, admissionNo, rollNo, guardianIds: guardians.map((g) => g.id), documentsMissing: input.documentsMissing ?? [] }, studentId) as Student;
+    const student = stamp(
+      {
+        ...rest,
+        admissionNo,
+        rollNo,
+        guardianIds: guardians.map((g) => g.id),
+        documentsMissing: input.documentsMissing ?? [],
+        admissionDocuments: input.admissionDocuments ?? [],
+        healthHistory: input.healthHistory ?? [],
+      },
+      studentId,
+    ) as Student;
     studentsStore.write({ ...state, students: [...state.students, student], guardians: [...state.guardians, ...guardians] });
     logAudit('Students', 'Student admitted', `${student.name} · ${admissionNo}`);
     return student;

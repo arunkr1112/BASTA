@@ -1,5 +1,12 @@
 import type { ApprovalsRepository } from '@/features/approvals/repository';
-import { approvalsStateSchema, type Approval, type ApprovalType, type ApprovalsState } from '@/features/approvals/types';
+import {
+  approvalsStateSchema,
+  type Approval,
+  type ApprovalComment,
+  type ApprovalCommentKind,
+  type ApprovalType,
+  type ApprovalsState,
+} from '@/features/approvals/types';
 import { newId } from '@/lib/id';
 import { getSeed } from '@/mocks/seed';
 import { currentActor } from '@/services/actor';
@@ -35,7 +42,20 @@ export class LocalApprovalsRepository implements ApprovalsRepository {
   }
 
   async create(input: { type: ApprovalType; title: string; detail: string; ref?: Approval['ref']; priority?: Approval['priority'] }) {
-    const a = stamp({ ...input, priority: input.priority ?? 'Normal', requestedBy: currentActor().name, requestedOn: nowISO().slice(0, 10), status: 'Pending' as const }, newId('apr')) as Approval;
+    const requestId = this.nextRequestId();
+    const a = stamp(
+      {
+        ...input,
+        priority: input.priority ?? 'Normal',
+        requestedBy: currentActor().name,
+        requestedOn: nowISO().slice(0, 10),
+        status: 'Pending' as const,
+        requestId,
+        thread: [],
+        infoRequested: false,
+      },
+      newId('apr'),
+    ) as Approval;
     approvalsStore.update((s) => ({ approvals: [a, ...s.approvals] }));
     return a;
   }
@@ -46,12 +66,64 @@ export class LocalApprovalsRepository implements ApprovalsRepository {
 
   async decide(id: string, decision: 'Approved' | 'Rejected', note?: string) {
     const a = await this.get(id);
-    if (a.status !== 'Pending') throw new ConflictError('This request has already been decided');
-    const decided = touch(a, { status: decision, note, decidedBy: currentActor().name, decidedOn: nowISO().slice(0, 10) });
+    if (a.status === 'Approved' || a.status === 'Rejected') throw new ConflictError('This request has already been decided');
+    const entry = this.makeEntry('decision', note ? `${decision}: ${note}` : decision);
+    const decided = touch(a, {
+      status: decision,
+      note,
+      decidedBy: currentActor().name,
+      decidedOn: nowISO().slice(0, 10),
+      thread: [...a.thread, entry],
+    });
     approvalsStore.update((s) => ({ approvals: s.approvals.map((x) => (x.id === id ? decided : x)) }));
     this.cascade(a, decision);
     logAudit('Approvals', decision, a.title);
     return decided;
+  }
+
+  /** Parks a request without deciding it. Does not cascade to the owning module. */
+  async hold(id: string, note?: string) {
+    const a = await this.get(id);
+    if (a.status === 'Approved' || a.status === 'Rejected') throw new ConflictError('This request has already been decided');
+    const entry = this.makeEntry('decision', note ? `On hold: ${note}` : 'On hold');
+    const held = touch(a, { status: 'Hold' as const, note: note ?? a.note, thread: [...a.thread, entry] });
+    approvalsStore.update((s) => ({ approvals: s.approvals.map((x) => (x.id === id ? held : x)) }));
+    logAudit('Approvals', 'Hold', a.title);
+    return held;
+  }
+
+  async addComment(id: string, input: { body: string; kind?: ApprovalCommentKind; attachmentName?: string }) {
+    const a = await this.get(id);
+    const entry = this.makeEntry(input.kind ?? 'comment', input.body, input.attachmentName);
+    const updated = touch(a, { thread: [...a.thread, entry] });
+    approvalsStore.update((s) => ({ approvals: s.approvals.map((x) => (x.id === id ? updated : x)) }));
+    return updated;
+  }
+
+  async requestInfo(id: string, message: string) {
+    const a = await this.get(id);
+    const entry = this.makeEntry('info-request', message);
+    const updated = touch(a, { thread: [...a.thread, entry], infoRequested: true });
+    approvalsStore.update((s) => ({ approvals: s.approvals.map((x) => (x.id === id ? updated : x)) }));
+    return updated;
+  }
+
+  async markSeen(id: string) {
+    const a = await this.get(id);
+    const updated = touch(a, { notificationsSeenAt: nowISO() });
+    approvalsStore.update((s) => ({ approvals: s.approvals.map((x) => (x.id === id ? updated : x)) }));
+    return updated;
+  }
+
+  private nextRequestId(): number {
+    const approvals = approvalsStore.read().approvals;
+    const max = approvals.reduce((m, a) => Math.max(m, a.requestId ?? 0), 1000);
+    return max + 1;
+  }
+
+  private makeEntry(kind: ApprovalCommentKind, body: string, attachmentName?: string): ApprovalComment {
+    const actor = currentActor();
+    return { id: newId('cmt'), at: nowISO(), author: actor.name, role: actor.role, body, kind, attachmentName };
   }
 
   /** Push the decision into the record that raised the approval. */

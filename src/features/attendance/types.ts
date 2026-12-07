@@ -26,9 +26,20 @@ export const attendanceRulesSchema = z.object({
 });
 export type AttendanceRules = z.infer<typeof attendanceRulesSchema>;
 
+/** A whole attendance session (a section on a date, optionally a subject/period) cancelled instead of marked. */
+export const attendanceCancellationSchema = baseEntitySchema.extend({
+  sectionId: z.string(),
+  date: z.string(),
+  subjectId: z.string().optional(),
+  reason: z.string().min(1),
+  markedBy: z.string(),
+});
+export type AttendanceCancellation = z.infer<typeof attendanceCancellationSchema>;
+
 export const attendanceStateSchema = z.object({
   records: z.array(attendanceRecordSchema),
   rules: attendanceRulesSchema,
+  cancellations: z.array(attendanceCancellationSchema).default([]),
 });
 export type AttendanceState = z.infer<typeof attendanceStateSchema>;
 

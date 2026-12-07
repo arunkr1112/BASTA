@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Download, Plus } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { DataTable } from '@/components/data-table';
 import { ErrorState } from '@/components/error-state';
@@ -13,6 +13,7 @@ import { useAcademicsLookup } from '@/features/academics/hooks';
 import { usePermissions } from '@/features/access/hooks/use-permissions';
 import { ClassSelect, SectionSelect } from '@/features/shared/components/class-section-select';
 import { PersonCell } from '@/features/shared/components/person-cell';
+import { ImportStudentsDialog } from '@/features/students/components/import-students-dialog';
 import { useGuardians, useStudents } from '@/features/students/hooks';
 import type { Student } from '@/features/students/types';
 import { downloadCsv } from '@/lib/csv';
@@ -27,6 +28,7 @@ export function StudentDirectoryPage() {
   const [sectionId, setSectionId] = useState<string>();
   const [status, setStatus] = useState<Student['status'] | undefined>();
   const [gender, setGender] = useState<Student['gender'] | undefined>();
+  const [importOpen, setImportOpen] = useState(false);
 
   const students = useStudents({ classId, sectionId, status, gender });
   const guardians = useGuardians();
@@ -117,10 +119,8 @@ export function StudentDirectoryPage() {
               </Button>
             ) : null}
             {perms.has('students:create') ? (
-              <Button asChild>
-                <Link to="/students/new" data-testid="add-student">
-                  <Plus /> Add student
-                </Link>
+              <Button variant="outline" onClick={() => setImportOpen(true)} data-testid="import-students">
+                <Upload /> Import CSV
               </Button>
             ) : null}
           </>
@@ -135,7 +135,7 @@ export function StudentDirectoryPage() {
         onRowClick={(s) => navigate(`/students/${s.id}`)}
         getRowId={(s) => s.id}
         emptyTitle="No students match"
-        emptyDescription="Try clearing the filters or add a new student."
+        emptyDescription="Try clearing the filters, or take admission for a new student from the Admissions page."
         testId="students-table"
         toolbar={
           <>
@@ -166,6 +166,8 @@ export function StudentDirectoryPage() {
           </>
         }
       />
+
+      <ImportStudentsDialog open={importOpen} onOpenChange={setImportOpen} />
     </>
   );
 }

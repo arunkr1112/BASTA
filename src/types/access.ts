@@ -24,6 +24,7 @@ export const RESOURCES = {
   approvals: ['view', 'approve', 'reject'],
   settings: ['view', 'edit_school', 'manage_users', 'manage_roles', 'integrations'],
   audit: ['view', 'export'],
+  sessions: ['view', 'switch'],
 } as const;
 
 export type Resource = keyof typeof RESOURCES;
@@ -52,6 +53,7 @@ export const RESOURCE_LABELS: Record<Resource, string> = {
   approvals: 'Approvals',
   settings: 'Settings',
   audit: 'Audit Logs',
+  sessions: 'Academic Sessions',
 };
 
 export function actionLabel(action: string): string {

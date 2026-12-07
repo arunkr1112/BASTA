@@ -14,10 +14,17 @@ import { usePermissions } from '@/features/access/hooks/use-permissions';
 import { useAcademicsLookup } from '@/features/academics/hooks';
 import { AttendanceTrendChart, SectionComparisonChart } from '@/features/attendance/components/attendance-charts';
 import { AttendanceNavActions } from '@/features/attendance/components/attendance-nav';
-import { SectionDayCard } from '@/features/attendance/components/section-day-card';
-import { useAttendanceRules, useAttendanceTrend, useChronicAbsentees, useSectionPercents, useSectionSummaries } from '@/features/attendance/hooks';
+import { SectionBreakdown } from '@/features/attendance/components/section-breakdown';
+import {
+  useAttendanceRules,
+  useAttendanceTrend,
+  useAttendanceTrendRange,
+  useChronicAbsentees,
+  useSectionPercents,
+  useSectionSummaries,
+} from '@/features/attendance/hooks';
 import type { SectionDaySummary } from '@/features/attendance/types';
-import { isSunday, isValidISODate, percentTone } from '@/features/attendance/utils';
+import { addDaysISO, isSunday, isValidISODate, percentTone } from '@/features/attendance/utils';
 import { useStaffLookup } from '@/features/staff/hooks';
 import { formatDate } from '@/lib/format';
 import { DEMO_TODAY_ISO } from '@/mocks/rng';
@@ -26,6 +33,7 @@ export function AttendanceOverviewPage() {
   const perms = usePermissions();
   const [date, setDate] = useState(DEMO_TODAY_ISO);
   const [reminded, setReminded] = useState<Set<string>>(() => new Set());
+  const [range, setRange] = useState(() => ({ from: addDaysISO(DEMO_TODAY_ISO, -29), to: DEMO_TODAY_ISO }));
 
   const lookup = useAcademicsLookup();
   const staff = useStaffLookup();
@@ -33,6 +41,7 @@ export function AttendanceOverviewPage() {
   const minimumPercent = rules.data?.minimumPercent ?? 75;
   const summaries = useSectionSummaries(date);
   const trend = useAttendanceTrend(14);
+  const trendRange = useAttendanceTrendRange(range.from, range.to);
   const sectionPercents = useSectionPercents();
   const chronic = useChronicAbsentees(minimumPercent);
 
@@ -66,6 +75,12 @@ export function AttendanceOverviewPage() {
     const teacher = staff.name(section?.classTeacherId);
     setReminded((prev) => new Set(prev).add(summary.sectionId));
     toast.success(`Simulated SMS reminder sent to ${teacher === '—' ? 'the class teacher' : teacher} for Class ${lookup.sectionLabel(summary.sectionId)}`);
+  };
+
+  const teacherNameOf = (sectionId: string) => {
+    const section = lookup.sections.find((x) => x.id === sectionId);
+    const t = staff.name(section?.classTeacherId);
+    return t === '—' ? undefined : t;
   };
 
   const sunday = isSunday(date);
@@ -155,24 +170,58 @@ export function AttendanceOverviewPage() {
         {sorted.length === 0 ? (
           <EmptyState compact title="No sections with students" description="Add classes and sections under Academics to start marking attendance." />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-testid="section-grid">
-            {sorted.map((s) => {
-              const section = lookup.sections.find((x) => x.id === s.sectionId);
-              const teacher = staff.name(section?.classTeacherId);
-              return (
-                <SectionDayCard
-                  key={s.sectionId}
-                  summary={s}
-                  label={lookup.sectionLabel(s.sectionId)}
-                  teacherName={teacher === '—' ? undefined : teacher}
-                  minimumPercent={minimumPercent}
-                  canMark={canMark}
-                  reminded={reminded.has(s.sectionId)}
-                  onRemind={sunday ? undefined : remindTeacher}
-                />
-              );
-            })}
+          <SectionBreakdown
+            summaries={sorted}
+            sectionLabel={lookup.sectionLabel}
+            teacherName={teacherNameOf}
+            minimumPercent={minimumPercent}
+            canMark={canMark}
+            reminded={reminded}
+            onRemind={sunday ? undefined : remindTeacher}
+          />
+        )}
+      </Section>
+
+      <Section
+        title="Attendance variation"
+        description="Pick a date range to see how school-wide attendance moved day to day."
+        className="mb-6"
+      >
+        <div className="mb-4 flex flex-wrap items-end gap-3">
+          <div className="grid gap-1.5">
+            <Label htmlFor="trend-from">From</Label>
+            <Input
+              id="trend-from"
+              type="date"
+              value={range.from}
+              max={range.to}
+              onChange={(e) => {
+                if (isValidISODate(e.target.value)) setRange((r) => ({ ...r, from: e.target.value }));
+              }}
+              className="w-44"
+              data-testid="trend-from"
+            />
           </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="trend-to">To</Label>
+            <Input
+              id="trend-to"
+              type="date"
+              value={range.to}
+              min={range.from}
+              max={DEMO_TODAY_ISO}
+              onChange={(e) => {
+                if (isValidISODate(e.target.value)) setRange((r) => ({ ...r, to: e.target.value }));
+              }}
+              className="w-44"
+              data-testid="trend-to"
+            />
+          </div>
+        </div>
+        {trendRange.isError ? (
+          <ErrorState onRetry={() => trendRange.refetch()} />
+        ) : (
+          <AttendanceTrendChart data={trendRange.data ?? []} minimumPercent={minimumPercent} />
         )}
       </Section>
 

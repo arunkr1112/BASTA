@@ -26,6 +26,13 @@ export function daysBetween(fromIso: string, toIso: string): number {
   return Math.round((to - from) / 86_400_000);
 }
 
+/** `iso` offset by `days` (negative goes back), as a yyyy-MM-dd string. */
+export function addDaysISO(iso: string, days: number): string {
+  const d = new Date(`${iso}T00:00:00`);
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 /** Statuses that count towards the "present" percentage, mirroring the repository. */
 export const COUNTED_PRESENT: ReadonlySet<AttendanceStatus> = new Set(['Present', 'Late', 'Half day']);
 

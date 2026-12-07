@@ -41,6 +41,7 @@ export function StudentMorePage() {
 
       <MenuGroup title="Me">
         <MenuRow icon={UserRound} label="Profile" hint="My details and guardians" to="/student/more/profile" />
+        <MenuRow icon={CalendarDays} label="Calendar" hint="Timetable, attendance, events & blocks" to="/student/calendar" />
         <MenuRow icon={CalendarDays} label="Attendance" hint="Daily record" to="/student/more/attendance" />
         <MenuRow icon={Coins} label="Fees" hint="Dues and receipts (read-only)" to="/student/more/fees" />
       </MenuGroup>

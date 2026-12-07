@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import type { RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 
 import { RequirePermission } from '@/app/guards';
 
@@ -17,7 +17,16 @@ const Promotions = lazy(() => import('@/features/students/pages/student-promotio
 export const studentsRoutes: RouteObject[] = [
   { path: '/students/dashboard', element: <RequirePermission permission="students:view"><Dashboard /></RequirePermission> },
   { path: '/students', element: <RequirePermission permission="students:view"><Directory /></RequirePermission> },
-  { path: '/students/new', element: <RequirePermission permission="students:create"><Form /></RequirePermission> },
+  {
+    // "Add student" was removed: a student only exists after admission. This keeps the old
+    // link/bookmark working by sending it to the Admissions "Take admission" flow instead.
+    path: '/students/new',
+    element: (
+      <RequirePermission permission="students:create">
+        <Navigate to="/admissions/take" replace />
+      </RequirePermission>
+    ),
+  },
   { path: '/students/fees', element: <RequirePermission permission="fees:view"><Fees /></RequirePermission> },
   { path: '/students/health', element: <RequirePermission permission="health:view"><Health /></RequirePermission> },
   { path: '/students/documents', element: <RequirePermission permission="students:view"><Documents /></RequirePermission> },

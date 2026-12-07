@@ -52,6 +52,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     'approvals:reject',
     'settings:view',
     'audit:view',
+    'sessions:view',
+    'sessions:switch',
   ],
   teacher: [
     'students:view',

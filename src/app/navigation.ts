@@ -56,6 +56,7 @@ export const DESKTOP_NAV: NavGroup[] = [
     icon: LayoutDashboard,
     items: [
       { label: 'Dashboard', to: '/dashboard', end: true },
+      { label: 'Calendar', to: '/calendar' },
       { label: 'Approvals', to: '/approvals', permission: 'approvals:view' },
     ],
   },
@@ -275,6 +276,7 @@ export const MOBILE_NAV: Record<Extract<Role, 'teacher' | 'parent' | 'student' |
     { label: 'Home', to: '/driver', icon: Home, end: true },
     { label: 'Check', to: '/driver/check', icon: ShieldCheck },
     { label: 'Trip', to: '/driver/trip', icon: Bus },
+    { label: 'Calendar', to: '/driver/calendar', icon: CalendarDays },
     { label: 'SOS', to: '/driver/sos', icon: Activity },
   ],
 };

@@ -5,7 +5,7 @@ import { PageSkeleton } from '@/components/loading-state';
 import { PageHeader } from '@/components/page-header';
 import { StudentForm } from '@/features/students/components/student-form';
 import { useGuardians, useStudent, useStudentMutations } from '@/features/students/hooks';
-import { emptyStudentForm, splitList, type StudentFormValues } from '@/features/students/schemas';
+import { emptyStudentForm, studentFormToCreateInput, studentFormToPatch, type StudentFormValues } from '@/features/students/schemas';
 import type { Guardian, Student } from '@/features/students/types';
 
 function toFormValues(s: Student, guardians: Guardian[]): StudentFormValues {
@@ -33,6 +33,8 @@ function toFormValues(s: Student, guardians: Guardian[]): StudentFormValues {
       vaccinationsUpToDate: s.medical.vaccinationsUpToDate,
       emergencyContact: s.medical.emergencyContact ?? '',
     },
+    documents: s.admissionDocuments.map((d) => ({ id: d.id, name: d.name, fileName: d.fileName ?? '', fileUrl: d.fileUrl ?? '', fileType: d.fileType ?? '', uploadedAt: d.uploadedAt })),
+    healthHistory: s.healthHistory.map((h) => ({ id: h.id, condition: h.condition, date: h.date, notes: h.notes ?? '' })),
   };
 }
 
@@ -45,41 +47,14 @@ export function StudentFormPage() {
   const { create, update, upsertGuardian } = useStudentMutations();
 
   const submit = async (v: StudentFormValues) => {
-    const medical = {
-      allergies: splitList(v.medical.allergies),
-      conditions: splitList(v.medical.conditions),
-      vaccinationsUpToDate: v.medical.vaccinationsUpToDate,
-      emergencyContact: v.medical.emergencyContact || undefined,
-    };
-    const base = {
-      name: v.name,
-      gender: v.gender,
-      dob: v.dob,
-      classId: v.classId,
-      sectionId: v.sectionId,
-      category: v.category,
-      bloodGroup: v.bloodGroup,
-      houseId: v.houseId || undefined,
-      admissionDate: v.admissionDate,
-      previousSchool: v.previousSchool || undefined,
-      address: v.address,
-      rteAdmission: v.rteAdmission,
-      apaarId: v.apaarId || undefined,
-      aadhaarLast4: v.aadhaarLast4 || undefined,
-      medical,
-    };
     if (editing && id) {
-      await update.mutateAsync({ id, patch: base });
+      await update.mutateAsync({ id, patch: studentFormToPatch(v) });
       for (const g of v.guardians) {
         await upsertGuardian.mutateAsync({ id: g.id, name: g.name, relation: g.relation, mobile: g.mobile, email: g.email ?? '', occupation: g.occupation, isPrimary: g.isPrimary, appInstalled: false, consentGiven: false, studentIds: [id] });
       }
       navigate(`/students/${id}`);
     } else {
-      const created = await create.mutateAsync({
-        ...base,
-        status: 'Active',
-        guardians: v.guardians.map((g) => ({ name: g.name, relation: g.relation, mobile: g.mobile, email: g.email ?? '', occupation: g.occupation, isPrimary: g.isPrimary, appInstalled: false, consentGiven: false })),
-      });
+      const created = await create.mutateAsync(studentFormToCreateInput(v));
       navigate(`/students/${created.id}`);
     }
   };

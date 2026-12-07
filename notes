@@ -1,6 +1,42 @@
 NOTES FOR PO
 ============
 
+LATEST PUSH (07 Dec 2026) — feature prompt.md round
+---------------------------------------------------
+All items from the latest prompt.md are done, verified in the browser, and pushed. tsc = 0,
+eslint = 0 errors (3 known cosmetic warnings), vite build OK (~5s).
+
+1. SIDEBAR restyled to the prototype's light theme (white/paper, uppercase group headers,
+   orange Approvals badge, navy active state).
+2. APPROVALS are now TICKETS. Each has a numeric Request ID (so one person's multiple requests
+   are distinguishable), a comment thread, and Approve / Reject / HOLD. You can add a comment,
+   attach a document (simulated) or "Request information". Updates notify the requester via the
+   top-right BELL (unread count); clicking a notification opens that exact ticket.
+3. SESSION DROPDOWN (top-right). Admin/Principal can switch academic session (2026-27 current,
+   plus past 2025-26 / 2024-25 / 2023-24) to review history; an orange "History" banner shows
+   when viewing a past session. Users without the permission only ever see the current session.
+   NOTE: scoping is enforced in the UI today; making each board query filter by session id (for
+   true single-session KPIs + DB partitioning) is the clean next step — see context.md.
+4. STUDENT DIRECTORY: "Add student" is gone. Now there is "Import CSV" (download a template,
+   pick a file, preview, bulk-import) and, on the Admissions page next to "New enquiry", a
+   "Take admission" button for direct admission with no prior enquiry. The admission form now
+   supports MULTIPLE document uploads (name + file + view -> side preview, simulated) and
+   MULTIPLE health-history entries.
+5. CALENDAR (new) — an MS-Teams-style day/week calendar for EVERY role, in the sidebar and in
+   each mobile app. Shows the day's routine as time blocks (a teacher's lectures, a student's
+   classes, a driver's pickups), school events and leave, colour-coded (green present, red
+   absent, yellow leave, amber late, grey cancelled). "New event/block" blocks anyone's calendar
+   (leave / class / event / task). The student profile's old "Attendance" tab is now a full
+   "Calendar" tab.
+6. ATTENDANCE: date-range filter with an "attendance variation" graph; section breakdown has
+   Card/List views, search and sort by present/absent/late %; the mark page gained "Mark all
+   absent", "Mark all leave" and "Class cancelled" (with a required reason that appears as a
+   "cancelled" blocker in student/teacher calendars).
+
+Also added: context.md at the repo root — full context + rules so a new session can pick up work.
+
+---
+
 Done: the full React + TypeScript rebuild of the Vidyalaya prototype (per prompt.md) is
 implemented, type-checks, lints and builds clean, and is pushed to main.
 

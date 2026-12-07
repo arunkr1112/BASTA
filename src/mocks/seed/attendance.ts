@@ -1,4 +1,4 @@
-import type { AttendanceRecord, AttendanceState } from '@/features/attendance/types';
+import type { AttendanceCancellation, AttendanceRecord, AttendanceState } from '@/features/attendance/types';
 import type { Staff, StaffAttendance, StaffLeave } from '@/features/staff/types';
 import type { Student } from '@/features/students/types';
 import { DEMO_TODAY_ISO } from '@/mocks/rng';
@@ -67,6 +67,31 @@ export function seedAttendance(students: Student[], closed: Set<string>): Attend
       });
     }
   }
+  // A couple of whole sessions cancelled instead of marked, so the mark-attendance
+  // page and the calendar's "Cancelled" blocker have something to show.
+  const sectionIds = [...new Set(students.map((s) => s.sectionId))];
+  const cancellations: AttendanceCancellation[] = [];
+  if (sectionIds[0]) {
+    cancellations.push({
+      id: 'attcxl_1',
+      sectionId: sectionIds[0],
+      date: addDays(DEMO_TODAY_ISO, -3),
+      reason: 'Republic Day rehearsal in the main hall',
+      markedBy: CLASS_TEACHERS[sectionIds[0]] ?? 'stf_003',
+      ...ts(),
+    });
+  }
+  if (sectionIds[1]) {
+    cancellations.push({
+      id: 'attcxl_2',
+      sectionId: sectionIds[1],
+      date: addDays(DEMO_TODAY_ISO, 2),
+      reason: 'Annual sports day — no regular classes',
+      markedBy: CLASS_TEACHERS[sectionIds[1]] ?? 'stf_003',
+      ...ts(),
+    });
+  }
+
   return {
     records,
     rules: {
@@ -77,6 +102,7 @@ export function seedAttendance(students: Student[], closed: Set<string>): Attend
       notifyParentsOnAbsence: true,
       lockAfterDays: 3,
     },
+    cancellations,
   };
 }
 

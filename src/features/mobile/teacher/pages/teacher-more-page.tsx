@@ -48,6 +48,7 @@ export function TeacherMorePage() {
 
       <MenuGroup title="Me">
         <MenuRow icon={UserRound} label="Profile" hint="Staff details and contact" to="/teacher/profile" />
+        <MenuRow icon={CalendarDays} label="Calendar" hint="Lectures, attendance, events & blocks" to="/teacher/calendar" />
         <MenuRow icon={CalendarDays} label="My timetable" hint="Week view" to="/teacher/timetable" />
         <MenuRow icon={CalendarRange} label="Leave" hint="Requests and balance" to="/teacher/leave" />
       </MenuGroup>

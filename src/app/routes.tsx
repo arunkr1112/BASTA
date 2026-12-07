@@ -9,6 +9,7 @@ import { healthRoutes } from '@/features/health/routes';
 import { hostelRoutes } from '@/features/hostel/routes';
 import { approvalsRoutes } from '@/features/approvals/routes';
 import { attendanceRoutes } from '@/features/attendance/routes';
+import { calendarRoutes } from '@/features/calendar/routes';
 import { communicationRoutes } from '@/features/communication/routes';
 import { complianceRoutes } from '@/features/compliance/routes';
 import { dashboardRoutes } from '@/features/dashboard/routes';
@@ -38,6 +39,7 @@ export const featureRoutes: {
 } = {
   desktop: [
     ...dashboardRoutes,
+    ...calendarRoutes,
     ...approvalsRoutes,
     ...studentsRoutes,
     ...admissionsRoutes,

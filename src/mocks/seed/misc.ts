@@ -1,4 +1,4 @@
-import type { Approval } from '@/features/approvals/types';
+import type { Approval, ApprovalComment } from '@/features/approvals/types';
 import type { AuditEvent } from '@/features/audit/types';
 import type { PayrollRun, Staff } from '@/features/staff/types';
 import type { DisciplineRecord, EarlyPass, Student, StudentDocument, StudentLeave } from '@/features/students/types';
@@ -8,19 +8,44 @@ import { addDays, createSeedRng, ts } from '@/mocks/seed/context';
 export function seedApprovals(students: Student[]): Approval[] {
   const s = (i: number) => students[i]!;
   const d = (back: number) => addDays(DEMO_TODAY_ISO, -back);
+  const at = (back: number, time: string) => `${d(back)}T${time}:00.000Z`;
+
+  // Seeded discussion on a couple of tickets, so the thread/notifications UI has
+  // something to show on first load.
+  const leaveThread: ApprovalComment[] = [
+    {
+      id: 'cmt_1',
+      at: at(1, '09:40'),
+      author: 'Dr. Anita Sharma',
+      role: 'principal',
+      body: 'Who will cover your classes while you are away? Please share the arrangement.',
+      kind: 'info-request',
+    },
+  ];
+  const purchaseThread: ApprovalComment[] = [
+    {
+      id: 'cmt_2',
+      at: at(3, '14:15'),
+      author: 'Sanjay Kumar',
+      role: 'accountant',
+      body: 'Please attach the vendor quotation before this is forwarded for approval.',
+      kind: 'comment',
+    },
+  ];
+
   return [
-    { id: 'apr_1', type: 'Leave', title: 'Sick leave — ' + s(5).name, detail: '1 day, medical note attached', requestedBy: 'Parent of ' + s(5).name, requestedOn: d(1), ref: { module: 'students.leave', id: 'stl_1' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_2', type: 'Leave', title: 'Casual leave — Priya Singh (Teacher)', detail: '2 days from ' + addDays(DEMO_TODAY_ISO, 4), requestedBy: 'Priya Singh', requestedOn: d(1), ref: { module: 'staff.leave', id: 'slv_3' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_3', type: 'Leave', title: 'Sick leave — ' + s(20).name, detail: '3 days, medical note attached', requestedBy: 'Parent of ' + s(20).name, requestedOn: d(2), ref: { module: 'students.leave', id: 'stl_2' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_4', type: 'Concession', title: 'Merit scholarship — Class 7 student', detail: '25% on tuition fee for 2026-27', requestedBy: 'Sanjay Kumar', requestedOn: d(3), ref: { module: 'fees.concession', id: 'sc_pending' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_5', type: 'Certificate', title: 'Transfer certificate — ' + s(100).name, detail: 'Family relocating to Bengaluru', requestedBy: 'Kavita Joshi', requestedOn: d(2), ref: { module: 'students.document', id: 'doc_2' }, status: 'Pending', priority: 'High', ...ts() },
-    { id: 'apr_6', type: 'Refund', title: 'Refund request — duplicate receipt', detail: 'Parent paid twice via UPI', requestedBy: 'Sanjay Kumar', requestedOn: d(0), ref: { module: 'fees.receipt', id: 'rc_last' }, status: 'Pending', priority: 'High', ...ts() },
-    { id: 'apr_7', type: 'Admission', title: 'Admission approval — new enquiry', detail: 'Documents complete, seat available', requestedBy: 'Kavita Joshi', requestedOn: d(1), ref: { module: 'admissions.enquiry', id: 'enq_offer' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_8', type: 'Leave', title: 'Earned leave — Pooja Tiwari (Teacher)', detail: '5 days from ' + addDays(DEMO_TODAY_ISO, 10), requestedBy: 'Pooja Tiwari', requestedOn: d(0), ref: { module: 'staff.leave', id: 'slv_4' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_9', type: 'Purchase', title: 'Purchase order — Chemistry lab kit', detail: 'PO-003 to Lab Supplies Co., ₹12,000', requestedBy: 'Manoj Lal', requestedOn: d(4), ref: { module: 'inventory.po', id: 'po_3' }, status: 'Pending', priority: 'Normal', ...ts() },
-    { id: 'apr_10', type: 'Leave', title: 'Sick leave — Rahul Verma (Teacher)', detail: '2 days', requestedBy: 'Rahul Verma', requestedOn: d(13), ref: { module: 'staff.leave', id: 'slv_5' }, status: 'Approved', decidedBy: 'Dr. Anita Sharma', decidedOn: d(12), priority: 'Normal', ...ts() },
-    { id: 'apr_11', type: 'Concession', title: 'RTE concession — ' + s(31).name, detail: 'Documents verified', requestedBy: 'Kavita Joshi', requestedOn: d(30), status: 'Approved', decidedBy: 'Dr. Anita Sharma', decidedOn: d(29), priority: 'Normal', ...ts() },
-    { id: 'apr_12', type: 'Fine waiver', title: 'Library fine waiver — ' + s(60).name, detail: '₹50, book returned during illness', requestedBy: 'Meera Nair', requestedOn: d(9), status: 'Rejected', decidedBy: 'Dr. Anita Sharma', decidedOn: d(8), note: 'Policy allows waiver only with medical certificate', priority: 'Normal', ...ts() },
+    { id: 'apr_1', requestId: 1001, type: 'Leave', title: 'Sick leave — ' + s(5).name, detail: '1 day, medical note attached', requestedBy: 'Parent of ' + s(5).name, requestedOn: d(1), ref: { module: 'students.leave', id: 'stl_1' }, status: 'Pending', priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_2', requestId: 1002, type: 'Leave', title: 'Casual leave — Priya Singh (Teacher)', detail: '2 days from ' + addDays(DEMO_TODAY_ISO, 4), requestedBy: 'Priya Singh', requestedOn: d(1), ref: { module: 'staff.leave', id: 'slv_3' }, status: 'Pending', priority: 'Normal', thread: leaveThread, infoRequested: true, ...ts() },
+    { id: 'apr_3', requestId: 1003, type: 'Leave', title: 'Sick leave — ' + s(20).name, detail: '3 days, medical note attached', requestedBy: 'Parent of ' + s(20).name, requestedOn: d(2), ref: { module: 'students.leave', id: 'stl_2' }, status: 'Pending', priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_4', requestId: 1004, type: 'Concession', title: 'Merit scholarship — Class 7 student', detail: '25% on tuition fee for 2026-27', requestedBy: 'Sanjay Kumar', requestedOn: d(3), ref: { module: 'fees.concession', id: 'sc_pending' }, status: 'Pending', priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_5', requestId: 1005, type: 'Certificate', title: 'Transfer certificate — ' + s(100).name, detail: 'Family relocating to Bengaluru', requestedBy: 'Kavita Joshi', requestedOn: d(2), ref: { module: 'students.document', id: 'doc_2' }, status: 'Pending', priority: 'High', thread: [], ...ts() },
+    { id: 'apr_6', requestId: 1006, type: 'Refund', title: 'Refund request — duplicate receipt', detail: 'Parent paid twice via UPI', requestedBy: 'Sanjay Kumar', requestedOn: d(0), ref: { module: 'fees.receipt', id: 'rc_last' }, status: 'Pending', priority: 'High', thread: [], ...ts() },
+    { id: 'apr_7', requestId: 1007, type: 'Admission', title: 'Admission approval — new enquiry', detail: 'Documents complete, seat available', requestedBy: 'Kavita Joshi', requestedOn: d(1), ref: { module: 'admissions.enquiry', id: 'enq_offer' }, status: 'Pending', priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_8', requestId: 1008, type: 'Leave', title: 'Earned leave — Pooja Tiwari (Teacher)', detail: '5 days from ' + addDays(DEMO_TODAY_ISO, 10), requestedBy: 'Pooja Tiwari', requestedOn: d(0), ref: { module: 'staff.leave', id: 'slv_4' }, status: 'Pending', priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_9', requestId: 1009, type: 'Purchase', title: 'Purchase order — Chemistry lab kit', detail: 'PO-003 to Lab Supplies Co., ₹12,000', requestedBy: 'Manoj Lal', requestedOn: d(4), ref: { module: 'inventory.po', id: 'po_3' }, status: 'Pending', priority: 'Normal', thread: purchaseThread, ...ts() },
+    { id: 'apr_10', requestId: 1010, type: 'Leave', title: 'Sick leave — Rahul Verma (Teacher)', detail: '2 days', requestedBy: 'Rahul Verma', requestedOn: d(13), ref: { module: 'staff.leave', id: 'slv_5' }, status: 'Approved', decidedBy: 'Dr. Anita Sharma', decidedOn: d(12), priority: 'Normal', thread: [{ id: 'cmt_3', at: at(12, '11:00'), author: 'Dr. Anita Sharma', role: 'principal', body: 'Approved', kind: 'decision' }], ...ts() },
+    { id: 'apr_11', requestId: 1011, type: 'Concession', title: 'RTE concession — ' + s(31).name, detail: 'Documents verified', requestedBy: 'Kavita Joshi', requestedOn: d(30), status: 'Approved', decidedBy: 'Dr. Anita Sharma', decidedOn: d(29), priority: 'Normal', thread: [], ...ts() },
+    { id: 'apr_12', requestId: 1012, type: 'Fine waiver', title: 'Library fine waiver — ' + s(60).name, detail: '₹50, book returned during illness', requestedBy: 'Meera Nair', requestedOn: d(9), status: 'Rejected', decidedBy: 'Dr. Anita Sharma', decidedOn: d(8), note: 'Policy allows waiver only with medical certificate', priority: 'Normal', thread: [], ...ts() },
   ];
 }
 

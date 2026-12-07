@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus, Trash2 } from 'lucide-react';
+import { Eye, FileText, Plus, Trash2, Upload } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
@@ -7,11 +8,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { Section } from '@/components/section';
 import { useAcademicsLookup } from '@/features/academics/hooks';
-import { studentFormSchema, type StudentFormValues } from '@/features/students/schemas';
+import { emptyAdmissionDocumentForm, emptyHealthHistoryForm, studentFormSchema, type StudentFormValues } from '@/features/students/schemas';
 import { BLOOD_GROUPS, CATEGORIES } from '@/features/students/types';
+import { todayISO } from '@/lib/format';
 
 interface StudentFormProps {
   defaultValues: StudentFormValues;
@@ -21,13 +24,33 @@ interface StudentFormProps {
   onCancel?: () => void;
 }
 
+interface DocumentPreview {
+  name: string;
+  fileName?: string;
+  fileUrl?: string;
+  fileType?: string;
+}
+
 export function StudentForm({ defaultValues, onSubmit, submitting, submitLabel = 'Save student', onCancel }: StudentFormProps) {
   const form = useForm<StudentFormValues>({ resolver: zodResolver(studentFormSchema), defaultValues, mode: 'onBlur' });
   const guardians = useFieldArray({ control: form.control, name: 'guardians' });
+  const documents = useFieldArray({ control: form.control, name: 'documents' });
+  const healthHistory = useFieldArray({ control: form.control, name: 'healthHistory' });
   const { classes, sectionsOf, houses } = useAcademicsLookup();
   const classId = form.watch('classId');
+  const fileInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
+  const [previewDoc, setPreviewDoc] = useState<DocumentPreview | null>(null);
+
+  const handleFileChange = (index: number, file: File | null) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    form.setValue(`documents.${index}.fileName`, file.name, { shouldDirty: true });
+    form.setValue(`documents.${index}.fileUrl`, url, { shouldDirty: true });
+    form.setValue(`documents.${index}.fileType`, file.type, { shouldDirty: true });
+  };
 
   return (
+    <>
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6" noValidate data-testid="student-form">
         <Section title="Student details" description="Name, date of birth and class allocation.">
@@ -401,7 +424,86 @@ export function StudentForm({ defaultValues, onSubmit, submitting, submitLabel =
           </div>
         </Section>
 
-        <Section title="Health" description="Visible to the class teacher and the health room.">
+        <Section
+          title="Documents"
+          description="Upload admission documents (birth certificate, transfer certificate, photographs, etc). Uploads are simulated."
+          actions={
+            <Button type="button" variant="outline" size="sm" onClick={() => documents.append({ ...emptyAdmissionDocumentForm })}>
+              <Plus /> Add document
+            </Button>
+          }
+        >
+          <div className="space-y-3">
+            {documents.fields.map((d, i) => {
+              const fileName = form.watch(`documents.${i}.fileName`);
+              const fileUrl = form.watch(`documents.${i}.fileUrl`);
+              return (
+                <div key={d.id} className="grid items-end gap-3 rounded-xl border border-line p-4 sm:grid-cols-[2fr_2fr_auto_auto]" data-testid={`document-${i}`}>
+                  <FormField
+                    control={form.control}
+                    name={`documents.${i}.name`}
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Document name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. Birth certificate" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <div className="grid gap-1.5">
+                    <span className="text-sm font-medium">File</span>
+                    <div className="flex items-center gap-2">
+                      <Button type="button" variant="outline" size="sm" onClick={() => fileInputRefs.current[d.id]?.click()}>
+                        <Upload /> {fileName ? 'Replace' : 'Upload'}
+                      </Button>
+                      <input
+                        ref={(el) => {
+                          fileInputRefs.current[d.id] = el;
+                        }}
+                        type="file"
+                        className="hidden"
+                        onChange={(e) => {
+                          handleFileChange(i, e.target.files?.[0] ?? null);
+                          e.target.value = '';
+                        }}
+                      />
+                      <span className="truncate text-xs text-muted-foreground">{fileName || 'No file chosen'}</span>
+                    </div>
+                  </div>
+                  {fileUrl ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="View document"
+                      onClick={() => setPreviewDoc({ name: form.getValues(`documents.${i}.name`) || 'Document', fileName, fileUrl, fileType: form.getValues(`documents.${i}.fileType`) })}
+                    >
+                      <Eye />
+                    </Button>
+                  ) : (
+                    <span />
+                  )}
+                  <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove document" onClick={() => documents.remove(i)}>
+                    <Trash2 />
+                  </Button>
+                </div>
+              );
+            })}
+            {!documents.fields.length ? <p className="text-sm text-muted-foreground">No documents added yet.</p> : null}
+          </div>
+        </Section>
+
+        <Section
+          title="Health"
+          description="Visible to the class teacher and the health room."
+          actions={
+            <Button type="button" variant="outline" size="sm" onClick={() => healthHistory.append(emptyHealthHistoryForm(todayISO()))}>
+              <Plus /> Add health record
+            </Button>
+          }
+        >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <FormField
               control={form.control}
@@ -453,6 +555,56 @@ export function StudentForm({ defaultValues, onSubmit, submitting, submitLabel =
               )}
             />
           </div>
+
+          <div className="mt-5 space-y-3">
+            <h4 className="text-sm font-semibold">Health history</h4>
+            {healthHistory.fields.map((h, i) => (
+              <div key={h.id} className="grid items-end gap-3 rounded-xl border border-line p-4 sm:grid-cols-[2fr_1fr_3fr_auto]" data-testid={`health-record-${i}`}>
+                <FormField
+                  control={form.control}
+                  name={`healthHistory.${i}.condition`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Condition</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. Asthma" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`healthHistory.${i}.date`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Date</FormLabel>
+                      <FormControl>
+                        <Input type="date" max={todayISO()} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name={`healthHistory.${i}.notes`}
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Treatment, follow-up, etc." {...field} />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="Remove health record" onClick={() => healthHistory.remove(i)}>
+                  <Trash2 />
+                </Button>
+              </div>
+            ))}
+            {!healthHistory.fields.length ? <p className="text-sm text-muted-foreground">No past health records.</p> : null}
+          </div>
         </Section>
 
         <div className="flex items-center justify-end gap-2">
@@ -467,5 +619,30 @@ export function StudentForm({ defaultValues, onSubmit, submitting, submitLabel =
         </div>
       </form>
     </Form>
+
+    <Sheet open={!!previewDoc} onOpenChange={(o) => !o && setPreviewDoc(null)}>
+      <SheetContent side="right">
+        <SheetHeader>
+          <SheetTitle>{previewDoc?.name || 'Document preview'}</SheetTitle>
+          <SheetDescription>{previewDoc?.fileName ?? 'No file uploaded'}</SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto px-5 pb-5">
+          {previewDoc?.fileUrl ? (
+            previewDoc.fileType?.startsWith('image/') ? (
+              <img src={previewDoc.fileUrl} alt={previewDoc.fileName ?? previewDoc.name} className="w-full rounded-lg border border-line object-contain" />
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-line p-10 text-center text-muted-foreground">
+                <FileText className="size-10" />
+                <p className="text-sm">{previewDoc.fileName}</p>
+                <p className="text-xs">Preview is simulated for this file type.</p>
+              </div>
+            )
+          ) : (
+            <p className="text-sm text-muted-foreground">No file uploaded.</p>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+    </>
   );
 }

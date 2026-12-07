@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { AlertTriangle, CheckCheck, Lock, Save } from 'lucide-react';
+import { AlertTriangle, Ban, CheckCheck, Lock, LogOut, Save, Undo2, UserX } from 'lucide-react';
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -15,8 +15,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAcademicsLookup } from '@/features/academics/hooks';
 import { AttendanceNavActions } from '@/features/attendance/components/attendance-nav';
+import { ClassCancellationDialog } from '@/features/attendance/components/class-cancellation-dialog';
 import { StatusSegmented } from '@/features/attendance/components/status-segmented';
-import { useAttendanceDay, useAttendanceMutations, useAttendanceRules } from '@/features/attendance/hooks';
+import { useAttendanceDay, useAttendanceMutations, useAttendanceRules, useClassCancellations } from '@/features/attendance/hooks';
 import { ATTENDANCE_STATUSES, type AttendanceStatus } from '@/features/attendance/types';
 import { daysBetween, isSunday, isValidISODate, normalizeDateParam, REMARK_STATUSES } from '@/features/attendance/utils';
 import { SectionPicker } from '@/features/shared/components/class-section-select';
@@ -48,7 +49,10 @@ export function MarkAttendancePage() {
   const rules = useAttendanceRules();
   const students = useStudents(sectionId ? { sectionId } : undefined);
   const day = useAttendanceDay(sectionId, date);
-  const { markDay } = useAttendanceMutations();
+  const cancellations = useClassCancellations(sectionId ? { sectionId, date } : undefined);
+  const cancelled = cancellations.data?.[0];
+  const { markDay, cancelSession, removeCancellation } = useAttendanceMutations();
+  const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
 
   const roster = useMemo(() => (sectionId ? [...(students.data ?? [])].sort((a, b) => a.rollNo - b.rollNo) : []), [students.data, sectionId]);
   const rosterIds = useMemo(() => roster.map((s) => s.id), [roster]);
@@ -70,10 +74,23 @@ export function MarkAttendancePage() {
     [draft, draftKey],
   );
 
-  const markAllPresent = () => {
+  const markAll = (status: AttendanceStatus) => {
     const next: Draft = { ...draft };
-    for (const id of rosterIds) next[id] = { status: 'Present', remark: '' };
+    for (const id of rosterIds) next[id] = { status, remark: '' };
     setLocal({ key: draftKey, draft: next });
+  };
+  const markAllPresent = () => markAll('Present');
+  const markAllAbsent = () => markAll('Absent');
+  const markAllLeave = () => markAll('Leave');
+
+  const handleCancelSession = async (reason: string) => {
+    if (!sectionId) return;
+    await cancelSession.mutateAsync({ sectionId, date, reason });
+  };
+
+  const handleUndoCancellation = () => {
+    if (!sectionId) return;
+    removeCancellation.mutate({ sectionId, date });
   };
 
   const counts = useMemo(() => {
@@ -241,52 +258,98 @@ export function MarkAttendancePage() {
       ) : (
         <Section
           title={`Roster · Class ${sectionLabel}`}
-          description={`${roster.length} active students. Use the arrow keys inside a row to change status.`}
+          description={
+            cancelled
+              ? `${formatDate(date)} · this session is cancelled.`
+              : `${roster.length} active students. Use the arrow keys inside a row to change status.`
+          }
           actions={
-            <Button variant="outline" size="sm" onClick={markAllPresent} disabled={blocked || roster.length === 0} data-testid="mark-all-present">
-              <CheckCheck /> Mark all present
-            </Button>
+            cancelled ? (
+              <Button variant="outline" size="sm" onClick={handleUndoCancellation} loading={removeCancellation.isPending} data-testid="undo-cancellation">
+                <Undo2 /> Undo cancellation
+              </Button>
+            ) : (
+              <>
+                <Button variant="outline" size="sm" onClick={markAllPresent} disabled={blocked || roster.length === 0} data-testid="mark-all-present">
+                  <CheckCheck /> Mark all present
+                </Button>
+                <Button variant="outline" size="sm" onClick={markAllAbsent} disabled={blocked || roster.length === 0} data-testid="mark-all-absent">
+                  <UserX /> Mark all absent
+                </Button>
+                <Button variant="outline" size="sm" onClick={markAllLeave} disabled={blocked || roster.length === 0} data-testid="mark-all-leave">
+                  <LogOut /> Mark all leave
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setCancelDialogOpen(true)} disabled={blocked} data-testid="class-cancelled">
+                  <Ban /> Class cancelled
+                </Button>
+              </>
+            )
           }
           contentClassName="flex flex-col gap-4"
         >
-          <DataTable
-            columns={columns}
-            data={roster}
-            loading={students.isLoading || day.isLoading}
-            searchPlaceholder="Find a student"
-            getRowId={(s) => s.id}
-            paginate={false}
-            emptyTitle="No students in this section"
-            emptyDescription="Active students assigned to this section will appear here."
-            testId="attendance-roster"
-            toolbar={
-              <div className="flex flex-wrap items-center gap-1.5" aria-live="polite" data-testid="status-counts">
-                {ATTENDANCE_STATUSES.map((s) => (
-                  <Badge key={s} variant={counts[s] ? badgeVariant(s) : 'outline'}>
-                    {s} {counts[s]}
-                  </Badge>
-                ))}
-                {counts.Unmarked ? <Badge variant="warning">Unmarked {counts.Unmarked}</Badge> : null}
-              </div>
-            }
-          />
+          {cancelled ? (
+            <div
+              role="status"
+              data-testid="banner-cancelled"
+              className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-amber-ink/30 bg-amber-soft px-6 py-10 text-center"
+            >
+              <Ban className="size-8 text-amber-ink" aria-hidden />
+              <p className="text-base font-semibold text-amber-ink">Class cancelled — {cancelled.reason}</p>
+              <p className="text-sm text-muted-foreground">No attendance is required for this session.</p>
+            </div>
+          ) : (
+            <>
+              <DataTable
+                columns={columns}
+                data={roster}
+                loading={students.isLoading || day.isLoading}
+                searchPlaceholder="Find a student"
+                getRowId={(s) => s.id}
+                paginate={false}
+                emptyTitle="No students in this section"
+                emptyDescription="Active students assigned to this section will appear here."
+                testId="attendance-roster"
+                toolbar={
+                  <div className="flex flex-wrap items-center gap-1.5" aria-live="polite" data-testid="status-counts">
+                    {ATTENDANCE_STATUSES.map((s) => (
+                      <Badge key={s} variant={counts[s] ? badgeVariant(s) : 'outline'}>
+                        {s} {counts[s]}
+                      </Badge>
+                    ))}
+                    {counts.Unmarked ? <Badge variant="warning">Unmarked {counts.Unmarked}</Badge> : null}
+                  </div>
+                }
+              />
 
-          <div className="flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
-              {blocked
-                ? 'Saving is disabled for this date.'
-                : !complete && roster.length
-                  ? `${counts.Unmarked} student${counts.Unmarked === 1 ? '' : 's'} still unmarked. Every student needs a status before saving.`
-                  : dirty
-                    ? 'You have unsaved changes.'
-                    : 'No changes to save.'}
-            </p>
-            <Button onClick={save} disabled={!canSave} loading={markDay.isPending} data-testid="attendance-save">
-              <Save /> Save attendance
-            </Button>
-          </div>
+              <div className="flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-sm text-muted-foreground">
+                  {blocked
+                    ? 'Saving is disabled for this date.'
+                    : !complete && roster.length
+                      ? `${counts.Unmarked} student${counts.Unmarked === 1 ? '' : 's'} still unmarked. Every student needs a status before saving.`
+                      : dirty
+                        ? 'You have unsaved changes.'
+                        : 'No changes to save.'}
+                </p>
+                <Button onClick={save} disabled={!canSave} loading={markDay.isPending} data-testid="attendance-save">
+                  <Save /> Save attendance
+                </Button>
+              </div>
+            </>
+          )}
         </Section>
       )}
+
+      {sectionId ? (
+        <ClassCancellationDialog
+          open={cancelDialogOpen}
+          onOpenChange={setCancelDialogOpen}
+          sectionLabel={sectionLabel ?? ''}
+          date={date}
+          loading={cancelSession.isPending}
+          onConfirm={handleCancelSession}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={pending !== null}

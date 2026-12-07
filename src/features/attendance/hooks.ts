@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import type { CancellationFilter } from '@/features/attendance/repository';
 import type { AttendanceRules, AttendanceStatus } from '@/features/attendance/types';
 import { qk } from '@/lib/query-keys';
 import { useRepoMutation } from '@/lib/use-repo-mutation';
@@ -44,6 +45,28 @@ export function useAttendanceTrend(days = 14) {
   return useQuery({ queryKey: ['attendance', 'trend', days], queryFn: () => repo.dailyTrend(days) });
 }
 
+/** School-wide attendance variation across an arbitrary [from, to] date range. */
+export function useAttendanceTrendRange(from: string, to: string) {
+  const repo = useRepo('attendance');
+  return useQuery({
+    queryKey: ['attendance', 'trend-range', from, to],
+    queryFn: () => repo.dailyTrendRange(from, to),
+    enabled: !!from && !!to && from <= to,
+  });
+}
+
+/**
+ * Whole sessions marked "Class cancelled" instead of taken. The calendar feature
+ * reads this to render a "Cancelled" blocker for the matching date/section.
+ */
+export function useClassCancellations(params?: CancellationFilter) {
+  const repo = useRepo('attendance');
+  return useQuery({
+    queryKey: ['attendance', 'cancellations', params?.sectionId ?? 'all', params?.date ?? 'all', params?.from ?? '', params?.to ?? ''],
+    queryFn: () => repo.cancellations(params),
+  });
+}
+
 export function useAttendanceRules() {
   const repo = useRepo('attendance');
   return useQuery({ queryKey: ['attendance', 'rules'], queryFn: () => repo.rules() });
@@ -58,5 +81,13 @@ export function useAttendanceMutations() {
       { invalidate: inv, success: (r) => `Attendance saved for ${r.length} students` },
     ),
     updateRules: useRepoMutation((patch: Partial<AttendanceRules>) => repo.updateRules(patch), { invalidate: inv, success: 'Attendance rules saved' }),
+    cancelSession: useRepoMutation(
+      (input: { sectionId: string; date: string; subjectId?: string; reason: string }) => repo.cancelSession(input),
+      { invalidate: inv, success: 'Session marked as cancelled' },
+    ),
+    removeCancellation: useRepoMutation(
+      ({ sectionId, date }: { sectionId: string; date: string }) => repo.removeCancellation(sectionId, date),
+      { invalidate: inv, success: 'Cancellation removed' },
+    ),
   };
 }

@@ -1,5 +1,7 @@
 import type { RouteObject } from 'react-router';
 
+import { CalendarPage } from '@/features/calendar/pages/calendar-page';
+
 import { TeacherAttendancePage } from './pages/teacher-attendance-page';
 import { TeacherHomePage } from './pages/teacher-home-page';
 import { TeacherHomeworkPage } from './pages/teacher-homework-page';
@@ -19,6 +21,7 @@ import { TeacherTimetablePage } from './pages/teacher-timetable-page';
  */
 export const teacherRoutes: RouteObject[] = [
   { index: true, element: <TeacherHomePage /> },
+  { path: 'calendar', element: <CalendarPage /> },
   { path: 'attendance', element: <TeacherAttendancePage /> },
   { path: 'marks', element: <TeacherMarksPage /> },
   { path: 'homework', element: <TeacherHomeworkPage /> },

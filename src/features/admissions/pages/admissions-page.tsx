@@ -1,6 +1,6 @@
-import { Armchair, CalendarClock, Globe, Inbox, KanbanSquare, List, Percent, Plus, UserCheck, Users } from 'lucide-react';
+import { Armchair, CalendarClock, Globe, Inbox, KanbanSquare, List, Percent, Plus, UserCheck, UserPlus, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 
 import { ErrorState } from '@/components/error-state';
 import { PageHeader } from '@/components/page-header';
@@ -65,9 +65,16 @@ export function AdmissionsPage() {
         description="Track every enquiry from first contact to admission, and keep seat availability up to date."
         actions={
           perms.has('admissions:create') ? (
-            <Button onClick={() => setCreateOpen(true)} data-testid="new-enquiry">
-              <Plus /> New enquiry
-            </Button>
+            <>
+              <Button onClick={() => setCreateOpen(true)} data-testid="new-enquiry">
+                <Plus /> New enquiry
+              </Button>
+              <Button variant="outline" asChild>
+                <Link to="/admissions/take" data-testid="take-admission">
+                  <UserPlus /> Take admission
+                </Link>
+              </Button>
+            </>
           ) : null
         }
       />

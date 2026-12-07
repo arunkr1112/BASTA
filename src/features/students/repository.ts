@@ -1,7 +1,9 @@
 import type {
+  AdmissionDocument,
   DisciplineRecord,
   EarlyPass,
   Guardian,
+  HealthHistoryEntry,
   Student,
   StudentDocument,
   StudentFilters,
@@ -9,9 +11,12 @@ import type {
 } from '@/features/students/types';
 import type { CreateInput } from '@/services/local/crud';
 
-export interface CreateStudentInput extends Omit<CreateInput<Student>, 'admissionNo' | 'guardianIds' | 'rollNo' | 'documentsMissing'> {
+export interface CreateStudentInput
+  extends Omit<CreateInput<Student>, 'admissionNo' | 'guardianIds' | 'rollNo' | 'documentsMissing' | 'admissionDocuments' | 'healthHistory'> {
   rollNo?: number;
   documentsMissing?: string[];
+  admissionDocuments?: AdmissionDocument[];
+  healthHistory?: HealthHistoryEntry[];
   guardians: Omit<CreateInput<Guardian>, 'studentIds'>[];
 }
 

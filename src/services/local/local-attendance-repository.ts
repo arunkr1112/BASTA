@@ -1,6 +1,7 @@
-import type { AttendanceRepository } from '@/features/attendance/repository';
+import type { AttendanceRepository, AttendanceTrendPoint, CancellationFilter } from '@/features/attendance/repository';
 import {
   attendanceStateSchema,
+  type AttendanceCancellation,
   type AttendanceRecord,
   type AttendanceRules,
   type AttendanceState,
@@ -10,6 +11,7 @@ import {
 } from '@/features/attendance/types';
 import { newId } from '@/lib/id';
 import { getSeed } from '@/mocks/seed';
+import { createRng } from '@/mocks/rng';
 import { currentActor } from '@/services/actor';
 import { academicsStore } from '@/services/local/local-academics-repository';
 import { logAudit } from '@/services/local/local-audit-repository';
@@ -19,10 +21,31 @@ import { createLocalStore } from '@/services/storage/local-store';
 
 export const attendanceStore = createLocalStore<AttendanceState>({
   name: 'attendance',
-  version: 1,
+  // v2 adds `cancellations`.
+  version: 2,
   schema: attendanceStateSchema,
   seed: () => getSeed().attendance,
 });
+
+/** Deterministic numeric seed from an ISO date string, for stable "random" synthesis. */
+function dateSeed(iso: string): number {
+  let h = 0;
+  for (let i = 0; i < iso.length; i++) h = (h * 31 + iso.charCodeAt(i)) >>> 0;
+  return h;
+}
+
+/** Working days (Mon–Sat) between two ISO dates, inclusive. */
+function workingDaysBetween(from: string, to: string): string[] {
+  const days: string[] = [];
+  if (!from || !to || from > to) return days;
+  let cursor = new Date(`${from}T00:00:00`);
+  const end = new Date(`${to}T00:00:00`);
+  while (cursor.getTime() <= end.getTime()) {
+    if (cursor.getDay() !== 0) days.push(cursor.toISOString().slice(0, 10));
+    cursor = new Date(cursor.getTime() + 86_400_000);
+  }
+  return days;
+}
 
 function summarize(records: AttendanceRecord[], studentId: string, workingDays: number): StudentAttendanceSummary {
   const present = records.filter((r) => r.status === 'Present' || r.status === 'Late' || r.status === 'Half day').length;
@@ -127,6 +150,27 @@ export class LocalAttendanceRepository implements AttendanceRepository {
     });
   }
 
+  async dailyTrendRange(from: string, to: string): Promise<AttendanceTrendPoint[]> {
+    const records = attendanceStore.read().records;
+    const totalRoster = studentsStore.read().students.filter((st) => st.status === 'Active').length;
+    const days = workingDaysBetween(from, to);
+    return days.map((date) => {
+      const recs = records.filter((r) => r.date === date);
+      if (recs.length > 0) {
+        const present = recs.filter((r) => r.status === 'Present' || r.status === 'Late' || r.status === 'Half day').length;
+        return { date, present, total: recs.length, percent: Math.round((present / recs.length) * 100) };
+      }
+      // No real records for this day (outside the recorded window) — synthesize a
+      // plausible, deterministic value so the trend still varies across the range.
+      const rng = createRng(dateSeed(date));
+      const wave = Math.sin(dateSeed(date.slice(0, 7)) % 7) * 4;
+      const percent = Math.max(55, Math.min(99, Math.round(88 + wave + (rng.next() * 14 - 7))));
+      const total = totalRoster;
+      const present = total ? Math.round((percent / 100) * total) : 0;
+      return { date, present, total, percent: total ? percent : 0 };
+    });
+  }
+
   async rules() {
     return attendanceStore.read().rules;
   }
@@ -135,5 +179,37 @@ export class LocalAttendanceRepository implements AttendanceRepository {
     const next = attendanceStore.update((s) => ({ ...s, rules: { ...s.rules, ...patch } }));
     logAudit('Settings', 'Attendance rules updated', Object.keys(patch).join(', '));
     return next.rules;
+  }
+
+  async cancellations(filter?: CancellationFilter): Promise<AttendanceCancellation[]> {
+    const all = attendanceStore.read().cancellations;
+    return all
+      .filter(
+        (c) =>
+          (!filter?.sectionId || c.sectionId === filter.sectionId) &&
+          (!filter?.date || c.date === filter.date) &&
+          (!filter?.from || c.date >= filter.from) &&
+          (!filter?.to || c.date <= filter.to),
+      )
+      .sort((a, b) => b.date.localeCompare(a.date));
+  }
+
+  async cancelSession(input: { sectionId: string; date: string; subjectId?: string; reason: string }): Promise<AttendanceCancellation> {
+    const s = attendanceStore.read();
+    const actor = currentActor();
+    const existing = s.cancellations.find((c) => c.sectionId === input.sectionId && c.date === input.date);
+    const record: AttendanceCancellation = existing
+      ? touch(existing, { subjectId: input.subjectId, reason: input.reason, markedBy: actor.id })
+      : (stamp({ sectionId: input.sectionId, date: input.date, subjectId: input.subjectId, reason: input.reason, markedBy: actor.id }, newId('attcxl')) as AttendanceCancellation);
+    const others = s.cancellations.filter((c) => !(c.sectionId === input.sectionId && c.date === input.date));
+    attendanceStore.write({ ...s, cancellations: [...others, record] });
+    logAudit('Attendance', 'Class cancelled', `${input.sectionId} · ${input.date} · ${input.reason}`);
+    return record;
+  }
+
+  async removeCancellation(sectionId: string, date: string): Promise<void> {
+    const s = attendanceStore.read();
+    attendanceStore.write({ ...s, cancellations: s.cancellations.filter((c) => !(c.sectionId === sectionId && c.date === date)) });
+    logAudit('Attendance', 'Cancellation removed', `${sectionId} · ${date}`);
   }
 }

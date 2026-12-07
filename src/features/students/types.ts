@@ -13,6 +13,26 @@ export const medicalInfoSchema = z.object({
   doctorName: z.string().optional(),
 });
 
+/** A document uploaded during admission (simulated: filename + object URL / placeholder only). */
+export const admissionDocumentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  fileName: z.string().optional(),
+  fileUrl: z.string().optional(),
+  fileType: z.string().optional(),
+  uploadedAt: z.string(),
+});
+export type AdmissionDocument = z.infer<typeof admissionDocumentSchema>;
+
+/** One entry in a student's health history (distinct from the current `medical` snapshot). */
+export const healthHistoryEntrySchema = z.object({
+  id: z.string(),
+  condition: z.string(),
+  date: z.string(),
+  notes: z.string().optional(),
+});
+export type HealthHistoryEntry = z.infer<typeof healthHistoryEntrySchema>;
+
 export const studentSchema = baseEntitySchema.extend({
   admissionNo: z.string(),
   name: z.string().min(2),
@@ -37,6 +57,10 @@ export const studentSchema = baseEntitySchema.extend({
   /** Linked demo user id when this student can sign in */
   userId: z.string().optional(),
   documentsMissing: z.array(z.string()),
+  /** Documents uploaded at admission time (simulated uploads). */
+  admissionDocuments: z.array(admissionDocumentSchema),
+  /** Past health conditions/events, distinct from the current `medical` snapshot. */
+  healthHistory: z.array(healthHistoryEntrySchema),
 });
 export type Student = z.infer<typeof studentSchema>;
 

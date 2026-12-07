@@ -107,6 +107,8 @@ export function seedStudentsAndGuardians(classes: SchoolClass[], sections: Secti
         },
         userId: isFirst ? 'usr_student' : undefined,
         documentsMissing: missing,
+        admissionDocuments: [],
+        healthHistory: [],
         ...ts(),
       });
       seq++;
