@@ -1,9 +1,10 @@
-import { ChevronDown, School } from 'lucide-react';
+import { School } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 
 import { DESKTOP_NAV, type NavGroup } from '@/app/navigation';
 import { usePermissions } from '@/features/access/hooks/use-permissions';
+import { usePendingApprovalCount } from '@/features/approvals/hooks';
 import { cn } from '@/lib/utils';
 
 interface SidebarProps {
@@ -23,94 +24,123 @@ export function useVisibleNav(): NavGroup[] {
   );
 }
 
+/** Rotating chevron drawn with borders, matching the prototype's `.ngroup:after`. */
+function Caret({ open }: { open: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        'mr-1 size-[7px] shrink-0 rotate-45 border-r-2 border-b-2 border-muted-foreground transition-transform',
+        open ? 'rotate-45' : '-rotate-45',
+      )}
+    />
+  );
+}
+
 export function Sidebar({ onNavigate, className }: SidebarProps) {
   const groups = useVisibleNav();
   const location = useLocation();
+  const pending = usePendingApprovalCount();
 
   const activeGroupId = useMemo(() => {
     const path = location.pathname;
     for (const g of groups) {
       if (g.items.some((it) => (it.end ? path === it.to : path.startsWith(it.to)))) return g.id;
     }
-    return groups[0]?.id ?? null;
+    return null;
   }, [groups, location.pathname]);
 
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const isOpen = (id: string) => open[id] ?? id === activeGroupId;
 
+  const itemClasses = (active: boolean) =>
+    cn(
+      'flex min-h-[42px] items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition-colors',
+      active ? 'bg-navy text-white dark:bg-white/15' : 'text-ink-2 hover:bg-paper-2',
+    );
+
   return (
     <nav
       aria-label="Primary"
-      className={cn('flex h-full flex-col bg-sidebar text-sidebar-foreground', className)}
+      className={cn('flex h-full flex-col gap-1 overflow-y-auto border-r border-line bg-card px-4 py-6', className)}
     >
-      <div className="flex h-14 items-center gap-2.5 px-4">
-        <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-orange">
-          <School className="size-4" />
+      <div className="mb-4 flex items-center gap-3 px-2">
+        <div className="flex size-9 items-center justify-center rounded-xl bg-navy text-orange">
+          <School className="size-5" />
         </div>
-        <span className="font-display text-lg font-semibold tracking-tight text-white">
-          Vidyalaya
-        </span>
+        <span className="font-display text-[22px] font-bold text-foreground">Vidyalaya</span>
       </div>
 
-      <div className="scrollbar-thin flex-1 overflow-y-auto px-2 pb-4">
-        {groups.map((group) => {
-          const single = group.id === 'overview';
-          const Icon = group.icon;
-          const opened = isOpen(group.id);
+      {groups.map((group) => {
+        const single = group.id === 'overview';
+        const Icon = group.icon;
+        const opened = isOpen(group.id);
+
+        if (single) {
           return (
-            <div key={group.id} className="mb-1">
-              {single ? null : (
-                <button
-                  type="button"
-                  onClick={() => setOpen((s) => ({ ...s, [group.id]: !opened }))}
-                  aria-expanded={opened}
-                  className={cn(
-                    'flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-medium text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-white',
-                    group.id === activeGroupId && 'text-white',
-                  )}
-                >
-                  <Icon className="size-4 shrink-0" aria-hidden />
-                  <span className="flex-1 truncate">{group.label}</span>
-                  <ChevronDown
-                    className={cn('size-3.5 transition-transform', opened ? 'rotate-0' : '-rotate-90')}
-                    aria-hidden
-                  />
-                </button>
-              )}
-              {single || opened ? (
-                <ul className={cn('space-y-0.5', single ? '' : 'mt-0.5 mb-2 ml-3 border-l border-sidebar-border pl-2')}>
-                  {group.items.map((item) => (
-                    <li key={item.to}>
-                      <NavLink
-                        to={item.to}
-                        end={item.end}
-                        onClick={onNavigate}
-                        className={({ isActive }) =>
-                          cn(
-                            'flex items-center gap-2 rounded-md px-2.5 py-1.5 text-[13px] transition-colors',
-                            single ? 'font-medium' : '',
-                            isActive
-                              ? 'bg-white/12 text-white'
-                              : 'text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-white',
-                          )
-                        }
-                      >
-                        {single ? <Icon className="size-4 shrink-0" aria-hidden /> : null}
-                        <span className="truncate">{item.label}</span>
-                        {item.dashboard ? (
-                          <span className="ml-auto rounded bg-orange/20 px-1.5 py-px text-[10px] font-semibold tracking-wide text-orange uppercase">
-                            Dash
-                          </span>
-                        ) : null}
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
+            <ul key={group.id} className="flex flex-col gap-1">
+              {group.items.map((item) => (
+                <li key={item.to}>
+                  <NavLink to={item.to} end={item.end} onClick={onNavigate} className={({ isActive }) => itemClasses(isActive)}>
+                    <Icon className="size-[18px] shrink-0" aria-hidden />
+                    <span className="flex-1 truncate">{item.label}</span>
+                    {item.to === '/approvals' && pending.data ? (
+                      <span className="rounded-full bg-orange px-2 py-0.5 text-xs font-bold text-navy">{pending.data}</span>
+                    ) : null}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
           );
-        })}
-      </div>
+        }
+
+        return (
+          <div key={group.id}>
+            <button
+              type="button"
+              onClick={() => setOpen((s) => ({ ...s, [group.id]: !opened }))}
+              aria-expanded={opened}
+              className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2 pt-4 text-left text-[11px] font-semibold tracking-[0.12em] text-muted-foreground uppercase transition-colors hover:text-ink-2"
+            >
+              <Icon className="size-4 shrink-0" aria-hidden />
+              <span className="flex-1 truncate">{group.label}</span>
+              <Caret open={opened} />
+            </button>
+            {opened ? (
+              <ul className="flex flex-col gap-1">
+                {group.items.map((item) => (
+                  <li key={item.to}>
+                    <NavLink
+                      to={item.to}
+                      end={item.end}
+                      onClick={onNavigate}
+                      className={({ isActive }) => cn(itemClasses(isActive), 'min-h-[38px] pl-10 text-[13.5px]')}
+                    >
+                      <span className="flex-1 truncate">{item.label}</span>
+                      {item.dashboard ? (
+                        <DashTag active={location.pathname.startsWith(item.to)} />
+                      ) : null}
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        );
+      })}
     </nav>
+  );
+}
+
+function DashTag({ active }: { active: boolean }) {
+  return (
+    <span
+      className={cn(
+        'ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase',
+        active ? 'bg-white/20 text-white' : 'bg-[#E8EAF8] text-[#2A3070] dark:bg-white/10 dark:text-ink-2',
+      )}
+    >
+      Dash
+    </span>
   );
 }

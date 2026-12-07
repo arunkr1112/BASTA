@@ -20,7 +20,7 @@ export function AppShell() {
       </aside>
 
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNav}>
-        <SheetContent side="left" className="w-72 border-0 bg-sidebar p-0 text-sidebar-foreground">
+        <SheetContent side="left" className="w-72 bg-card p-0">
           <SheetTitle className="sr-only">Navigation</SheetTitle>
           <Sidebar onNavigate={() => setMobileNav(false)} />
         </SheetContent>
